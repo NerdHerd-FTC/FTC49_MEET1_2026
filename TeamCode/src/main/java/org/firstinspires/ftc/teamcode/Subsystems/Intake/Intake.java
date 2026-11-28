@@ -30,6 +30,14 @@ public class Intake extends SubsystemBase{
         IntakeFront.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
+    public void changeNectar (double change){
+        NECTAR += change;
+    }
+
+    public double getNectar (){
+        return NECTAR;
+    }
+
     public void setState(IntakeState state) {
         double vel = 0;
         switch (state) {
