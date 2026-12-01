@@ -24,8 +24,8 @@ public final class ShootingConfig {
 
 
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.
-    public static volatile double shooterForwardIn = 1;
-    public static volatile double shooterLeftIn = 0;
+    public static volatile double shooterForwardIn = 1.05905512;
+    public static volatile double shooterLeftIn = 0.05905512;
     // Shooter direction at turret angle 0 relative to robot forward; CCW positive.
     public static volatile double shooterYawOffsetDeg = 0;
 

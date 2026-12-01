@@ -311,12 +311,12 @@ public class MyRobot extends Robot {
                             operator :: getRightX,
                             manual));
 
-            Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
+            Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.RIGHT_BUMPER);
             Button shooterStart = new GamepadButton(operator, GamepadKeys.Button.RIGHT_BUMPER);
             Button intakeReverse = new GamepadButton(driver, GamepadKeys.Button.X);
             Button flowerStart = new GamepadButton(driver, GamepadKeys.Button.Y);
             Button testStart = new GamepadButton(operator, GamepadKeys.Button.LEFT_BUMPER);
-            Button driverCalibrate = new GamepadButton(driver, GamepadKeys.Button.B);
+            //Button driverCalibrate = new GamepadButton(driver, GamepadKeys.Button.B);
             Button pollenIncrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_UP);
             Button pollenDecrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_DOWN);
             Button nectarIncrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_LEFT);
@@ -324,11 +324,11 @@ public class MyRobot extends Robot {
             Button kpIncrease = new GamepadButton(operator, GamepadKeys.Button.Y);
             Button kpDecrease = new GamepadButton(operator, GamepadKeys.Button.X);
             Button slowNectar = new GamepadButton(operator, GamepadKeys.Button.A);
-            Button intakeBalls = new GamepadButton(operator, GamepadKeys.Button.B);
+            Button intakeBalls = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button nectarIntakeIncrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
             Button nectarIntakeDecrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
-            Button nectarIndexerIncrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_LEFT);
-            Button nectarIndexerDecrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_RIGHT);
+            Button turretRight = new GamepadButton(driver, GamepadKeys.Button.DPAD_RIGHT);
+            Button turretLeft = new GamepadButton(driver, GamepadKeys.Button.DPAD_LEFT);
             Button nectarFeederIncrease = new GamepadButton(driver, GamepadKeys.Button.Y);
             Button nectarFeederDecrease = new GamepadButton(driver, GamepadKeys.Button.X);
 
@@ -390,8 +390,6 @@ public class MyRobot extends Robot {
 
             intakeBalls.whenPressed(
                     new ActuateIntakeCommand(intake, IntakeState.FORWARD)
-            ).whenReleased(
-                    new ActuateIntakeCommand(intake, IntakeState.INIT)
             );
 
             slowNectar
@@ -436,12 +434,6 @@ public class MyRobot extends Robot {
             );
             nectarIntakeDecrease.whenPressed(
                     new InstantCommand(()-> intake.changeNectar(-0.05))
-            );
-            nectarIndexerIncrease.whenPressed(
-                    new InstantCommand(()-> scoringIntake.changeNectarIndexer(0.05))
-            );
-            nectarIndexerDecrease.whenPressed(
-                    new InstantCommand(()-> scoringIntake.changeNectarIndexer(-0.05))
             );
             nectarFeederIncrease.whenPressed(
                     new InstantCommand(()-> scoringIntake.changeNectarFeeder(0.05))
