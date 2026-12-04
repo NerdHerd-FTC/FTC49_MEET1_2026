@@ -13,14 +13,11 @@ public abstract class TestTeleOp extends LinearOpMode {
 
 
     @Override public void runOpMode() throws InterruptedException {
-        boolean resetHeld = false;
         try {
             // Nothing is powered during INIT; the screen shows where the robot must be.
             waitForStart();
             MyRobot robot = new MyRobot(this, MyRobot.TeleopMode.TEST, alliance());
             while (opModeIsActive()) {
-                if (gamepad1.y && !resetHeld) robot.resetPose();
-                resetHeld = gamepad1.y;
                 robot.update();
             }
         } catch (Exception e) {

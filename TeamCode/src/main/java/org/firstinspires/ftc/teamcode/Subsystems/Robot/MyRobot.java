@@ -43,6 +43,7 @@ public class MyRobot extends Robot {
     ScoringIntakeSubsystem scoringIntake;
     FlowerIntake flowerIntake;
     TurretSubsystem turretSubsystem;
+    private AimTurretCommand aimTurretCommand;
     DefaultDriveCommand defaultDriveCommand;
     SlowModeCommand slowModeCommand;
     Pose saved;
@@ -56,10 +57,13 @@ public class MyRobot extends Robot {
     public GamepadEx operator;
     private final GoalTracker goals = new GoalTracker();
     private final boolean fromSavedPose;
+    private final Pose requestedStartPose;
+    private final Integer prevTurretTicks;
+    private Integer startTurretTicks;
+    private Pose firstReadPose;
     private ShotTargeting.Solution shot;
     private String mode = "Manual drive";
     private final Alliance alliance;
-    public boolean manual = false;
 
 
     public enum TeleopMode {
@@ -76,6 +80,8 @@ public class MyRobot extends Robot {
         this.alliance = alliance;
         this.saved = alliance.savedPose();
         fromSavedPose = saved != null;
+        requestedStartPose = fromSavedPose ? saved : alliance.startPose();
+        prevTurretTicks = PoseStorage.lastTurretTicks;
         initTele(mode);
     }
 
@@ -83,7 +89,7 @@ public class MyRobot extends Robot {
         if (mode == TeleopMode.FIELD){
             reset();
             enable();
-            drive = new DriveSubsystem(this.hardwareMap, fromSavedPose ? saved : alliance.startPose(),
+            drive = new DriveSubsystem(this.hardwareMap, requestedStartPose,
                     alliance.driveOffsetRadians());
 
             intake = new Intake(this.hardwareMap);
@@ -91,6 +97,7 @@ public class MyRobot extends Robot {
             scoringIntake = new ScoringIntakeSubsystem(this.hardwareMap);
             flowerIntake = new FlowerIntake(this.hardwareMap);
             turretSubsystem = new TurretSubsystem(this.hardwareMap, !PoseStorage.turretZeroed);
+            startTurretTicks = turretSubsystem.getTicks();
             drive.setFieldOriented(true);
             defaultDriveCommand = new DefaultDriveCommand(drive,
                     driver::getLeftX,
@@ -107,15 +114,10 @@ public class MyRobot extends Robot {
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
             shooter.setShooterState(ScoringSubsystem.ShooterState.FORWARD);
             intake.setState(IntakeState.FORWARD);
-            turretSubsystem.setDefaultCommand(
-                    new AimTurretCommand(
-                            turretSubsystem,
-                            () -> shot,
-                            operator :: getRightX,
-                            manual));
+            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
+            turretSubsystem.setDefaultCommand(aimTurretCommand);
             Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button shooterStart = new GamepadButton(operator, GamepadKeys.Button.RIGHT_BUMPER);
-            Button intakeRestart = new GamepadButton(operator, GamepadKeys.Button.DPAD_UP);
             Button intakeReverse = new GamepadButton(driver, GamepadKeys.Button.X);
             Button flowerStart = new GamepadButton(driver, GamepadKeys.Button.Y);
             Button testStart = new GamepadButton(operator, GamepadKeys.Button.LEFT_BUMPER);
@@ -177,9 +179,7 @@ public class MyRobot extends Robot {
                                     new ActuateIntakeCommand(intake, IntakeState.FORWARD)
                             )
                     );
-            driverCalibrate.whenPressed(
-                    new InstantCommand(()-> drive.setPose(alliance.resetPose))
-            );
+            driverCalibrate.whenPressed(new InstantCommand(() -> resetPose()));
             /*shooterStop
                     .whenPressed(new ParallelCommandGroup
                             (
@@ -187,16 +187,15 @@ public class MyRobot extends Robot {
                             ));*/
 
         }if (mode == TeleopMode.ROBOT){
-            drive = new DriveSubsystem(opMode.hardwareMap, fromSavedPose ? saved : alliance.startPose(),
+            reset();
+            enable();
+            drive = new DriveSubsystem(opMode.hardwareMap, requestedStartPose,
                     alliance.driveOffsetRadians());
             intake = new Intake(this.hardwareMap);
             shooter = new ScoringSubsystem(this.hardwareMap);
             scoringIntake = new ScoringIntakeSubsystem(this.hardwareMap);
             flowerIntake = new FlowerIntake(this.hardwareMap);
             drive.setFieldOriented(false);
-            update();
-            reset();
-            enable();
             defaultDriveCommand = new DefaultDriveCommand(drive,
                     driver::getLeftX,
                     driver::getLeftY,
@@ -214,7 +213,6 @@ public class MyRobot extends Robot {
             intake.setState(IntakeState.FORWARD);
             Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button shooterStart = new GamepadButton(operator, GamepadKeys.Button.RIGHT_BUMPER);
-            Button intakeRestart = new GamepadButton(operator, GamepadKeys.Button.DPAD_UP);
             Button testStart = new GamepadButton(operator, GamepadKeys.Button.LEFT_BUMPER);
             Button intakeReverse = new GamepadButton(driver, GamepadKeys.Button.X);
             Button flowerStart = new GamepadButton(driver, GamepadKeys.Button.Y);
@@ -261,7 +259,7 @@ public class MyRobot extends Robot {
 
             testStart
                     .whenPressed(
-                            new ParallelCommandGroup
+                            new SequentialCommandGroup
                                     (
                                             new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
                                             new WaitCommand(500),
@@ -280,7 +278,7 @@ public class MyRobot extends Robot {
         } else if (mode == TeleopMode.TEST){
             reset();
             enable();
-            drive = new DriveSubsystem(this.hardwareMap, fromSavedPose ? saved : alliance.startPose(),
+            drive = new DriveSubsystem(this.hardwareMap, requestedStartPose,
                     alliance.driveOffsetRadians());
 
             intake = new Intake(this.hardwareMap);
@@ -288,6 +286,7 @@ public class MyRobot extends Robot {
             scoringIntake = new ScoringIntakeSubsystem(this.hardwareMap);
             flowerIntake = new FlowerIntake(this.hardwareMap);
             turretSubsystem = new TurretSubsystem(this.hardwareMap, !PoseStorage.turretZeroed);
+            startTurretTicks = turretSubsystem.getTicks();
             drive.setFieldOriented(true);
             defaultDriveCommand = new DefaultDriveCommand(drive,
                     driver::getLeftX,
@@ -304,19 +303,15 @@ public class MyRobot extends Robot {
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
             shooter.setShooterState(ScoringSubsystem.ShooterState.FORWARD);
             intake.setState(IntakeState.FORWARD);
-            turretSubsystem.setDefaultCommand(
-                    new AimTurretCommand(
-                            turretSubsystem,
-                            () -> shot,
-                            operator :: getRightX,
-                            manual));
+            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
+            turretSubsystem.setDefaultCommand(aimTurretCommand);
 
             Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.RIGHT_BUMPER);
             Button shooterStart = new GamepadButton(operator, GamepadKeys.Button.RIGHT_BUMPER);
             Button intakeReverse = new GamepadButton(driver, GamepadKeys.Button.X);
             Button flowerStart = new GamepadButton(driver, GamepadKeys.Button.Y);
             Button testStart = new GamepadButton(operator, GamepadKeys.Button.LEFT_BUMPER);
-            //Button driverCalibrate = new GamepadButton(driver, GamepadKeys.Button.B);
+            Button driverCalibrate = new GamepadButton(driver, GamepadKeys.Button.B);
             Button pollenIncrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_UP);
             Button pollenDecrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_DOWN);
             Button nectarIncrease = new GamepadButton(operator, GamepadKeys.Button.DPAD_LEFT);
@@ -327,10 +322,6 @@ public class MyRobot extends Robot {
             Button intakeBalls = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button nectarIntakeIncrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
             Button nectarIntakeDecrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
-            Button turretRight = new GamepadButton(driver, GamepadKeys.Button.DPAD_RIGHT);
-            Button turretLeft = new GamepadButton(driver, GamepadKeys.Button.DPAD_LEFT);
-            Button nectarFeederIncrease = new GamepadButton(driver, GamepadKeys.Button.Y);
-            Button nectarFeederDecrease = new GamepadButton(driver, GamepadKeys.Button.X);
 
             driverSlowMode
                     .whenPressed(slowModeCommand)
@@ -408,9 +399,7 @@ public class MyRobot extends Robot {
                             )
                     );
 
-            /*driverCalibrate.whenPressed(
-                    new InstantCommand(()-> drive.setPose(alliance.resetPose))
-            );*/
+            driverCalibrate.whenPressed(new InstantCommand(() -> resetPose()));
             pollenIncrease.whenPressed(
                     new InstantCommand(()-> shooter.changePollen(5))
             );
@@ -435,12 +424,6 @@ public class MyRobot extends Robot {
             nectarIntakeDecrease.whenPressed(
                     new InstantCommand(()-> intake.changeNectar(-0.05))
             );
-            nectarFeederIncrease.whenPressed(
-                    new InstantCommand(()-> scoringIntake.changeNectarFeeder(0.05))
-            );
-            nectarFeederDecrease.whenPressed(
-                    new InstantCommand(()-> scoringIntake.changeNectarFeeder(-0.05))
-            );
 
 
             /*shooterStop
@@ -452,12 +435,30 @@ public class MyRobot extends Robot {
     }
     public void update() {
         drive.update();
+        if (firstReadPose == null) firstReadPose = drive.getPose();
         Pose pose = drive.getPose();
         // Saved every loop so the next TeleOp run resumes from here, not from an old auto pose.
         alliance.savePose(pose);
         // Goals are rebuilt every loop so Panels edits apply live.
         shot = goals.update(pose, alliance.leftGoal(), alliance.rightGoal());
-        // FTCLib applies live PIDF in periodic(), polls buttons, and runs the commands.
+        if (turretSubsystem != null) PoseStorage.lastTurretTicks = turretSubsystem.getTicks();
+        // run() polls buttons and runs the FTCLib scheduler.
+        opMode.telemetry.addData("Start pose from", fromSavedPose ? "saved last run" : "auto start (no saved pose)");
+        opMode.telemetry.addData("Start pose asked", fmt(requestedStartPose));
+        opMode.telemetry.addData("Pose 1st read", fmt(firstReadPose));
+        opMode.telemetry.addData("Pose now", fmt(pose));
+        opMode.telemetry.addData("Goal", goals.isLeft() ? "LEFT" : "RIGHT");
+        opMode.telemetry.addData("Turret ticks end of last run", prevTurretTicks == null ? "none" : prevTurretTicks);
+        opMode.telemetry.addData("Turret ticks at start", startTurretTicks == null ? "none" : startTurretTicks);
+        if (turretSubsystem != null) {
+            opMode.telemetry.addData("Turret ticks now", turretSubsystem.getTicks());
+            opMode.telemetry.addData("Turret angle now (deg)", Math.toDegrees(turretSubsystem.getAngle()));
+            opMode.telemetry.addData("Turret target (deg)", Math.toDegrees(turretSubsystem.getCommandedAngle()));
+            if (aimTurretCommand != null) {
+                opMode.telemetry.addData("Turret trim (deg)", Math.toDegrees(aimTurretCommand.getTrimRadians()));
+            }
+            if (shot != null) opMode.telemetry.addData("Shot target angle (deg)", Math.toDegrees(shot.turretRadians));
+        }
         opMode.telemetry.addData("ShooterPower", shooter.getVelocity());
         opMode.telemetry.addData("PollenPower", shooter.getPollenPower());
         opMode.telemetry.addData("NectarPower", shooter.getNectarPower());
@@ -465,12 +466,19 @@ public class MyRobot extends Robot {
         opMode.telemetry.addData("NectarIntake ", intake.getNectar());
         opMode.telemetry.addData("NectarIndexer ", scoringIntake.getNectarIndexer());
         opMode.telemetry.addData("NectarFeeder ", scoringIntake.getNectarFeeder());
+        if (ScoringSubsystem.isTuningChanged()) {
+            opMode.telemetry.addData("Shooter warning", "SHOOTER TUNING CHANGED: restart app to reset");
+        }
         opMode.telemetry.update();
         run();
     }
 
+    private static String fmt(Pose pose) {
+        return pose == null ? "none" : String.format("x %.1f  y %.1f  h %.1f deg",
+                pose.x(), pose.y(), Math.toDegrees(pose.heading()));
+    }
 
-    /** Driver Y: snap to the measured corner pose. Returns false while it is still unset. */
+    /** Driver B: snap to the measured corner pose. Returns false while it is still unset. */
     public boolean resetPose() {
         Pose pose = alliance.resetPose();
         if (pose == null) return false;

@@ -53,7 +53,8 @@ public class DriveSubsystem extends SubsystemBase {
                     leftY,
                     -leftX,
                     -rightX,
-                    follower.pose().heading()
+                    follower.pose().heading(),
+                    fieldOffsetRadians
             );
 
             follower.manual(powers);

@@ -14,15 +14,19 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Robot.MyRobot;
 @Configurable
 public class ScoringSubsystem extends SubsystemBase {
+    private static final double DEFAULT_FORWARD = 750;
+    private static final double DEFAULT_TEST = 790;
+    private static final double DEFAULT_KP = 340;
+
     public DcMotorEx ShooterLeft;
     public CRServo ShooterServo1;
     public double INIT = 0;
 
-    public static double FORWARD = 750; //710, 740, 760
-    public static double TEST = 790;
+    public static double FORWARD = DEFAULT_FORWARD; //710, 740, 760
+    public static double TEST = DEFAULT_TEST;
     public static double AUTOFORWARD = 755;
     public static double BACKWARD = -970;
-    public static double kp = 340;// 170
+    public static double kp = DEFAULT_KP;// 170
     public static double ki = 0;
     public static double kd = 0.001;
     public static double kf = 0;// 0
@@ -67,6 +71,10 @@ public class ScoringSubsystem extends SubsystemBase {
     public double getPollenPower() {return TEST;}
     public double getNectarPower() {return FORWARD;}
     public double getKp() {return kp;}
+
+    public static boolean isTuningChanged() {
+        return FORWARD != DEFAULT_FORWARD || TEST != DEFAULT_TEST || kp != DEFAULT_KP;
+    }
 
     public void setShooterState (ShooterState state) { //Look into follow of shooter motors
         double vel = 0;

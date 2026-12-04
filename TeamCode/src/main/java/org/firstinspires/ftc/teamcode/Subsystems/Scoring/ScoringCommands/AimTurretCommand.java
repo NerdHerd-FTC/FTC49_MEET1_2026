@@ -14,25 +14,44 @@ public class AimTurretCommand extends CommandBase {
     private final TurretSubsystem turret;
     private final Supplier<ShotTargeting.Solution> solution;
     private final DoubleSupplier turretSupplier;
-    private final boolean manual;
+    private double trimRadians;
+    private boolean wasManual;
 
 
-    public AimTurretCommand(TurretSubsystem turret, Supplier<ShotTargeting.Solution> solution, DoubleSupplier turretSupplier, boolean manual) {
+    public AimTurretCommand(TurretSubsystem turret, Supplier<ShotTargeting.Solution> solution, DoubleSupplier turretSupplier) {
         this.turret = turret;
         this.solution = solution;
         this.turretSupplier = turretSupplier;
-        this.manual = manual;
         addRequirements(turret);
     }
 
 
     @Override public void execute() {
-
-        boolean b = !(turretSupplier.getAsDouble() > 0.1 || turretSupplier.getAsDouble() < -0.1);
-        if (b || !manual) {
-            turret.setAngle(solution.get().turretRadians);
-        } else {
-            turret.setPower(-turretSupplier.getAsDouble());
+        double stick = turretSupplier.getAsDouble();
+        ShotTargeting.Solution shot = solution.get();
+        double measuredAngle = turret.getAngle();
+        if (!Double.isFinite(stick) || shot == null || !Double.isFinite(shot.turretRadians)
+                || !Double.isFinite(measuredAngle)) {
+            turret.stop();
+            return;
         }
+        if (Math.abs(stick) > 0.1) {
+            wasManual = true;
+            turret.setPower(-stick);
+            return;
+        }
+        if (wasManual) {
+            trimRadians = ShotTargeting.wrap(measuredAngle - shot.turretRadians);
+            wasManual = false;
+            turret.stop();
+        }
+        turret.setAngle(shot.turretRadians + trimRadians);
     }
+
+    @Override public void end(boolean interrupted) {
+        turret.stop();
+        wasManual = false;
+    }
+
+    public double getTrimRadians() { return trimRadians; }
 }
