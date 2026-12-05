@@ -135,7 +135,7 @@ public class AutoPathOld extends LinearOpMode {
 //        schedule(waitMs(1000));
 //        schedule(stopShoot());
         schedule(autoRoutine());
-        shooter.setServoPower(1);
+        //shooter.setServoPower(1);
 
         while (opModeIsActive()) {
             Scheduler.execute();

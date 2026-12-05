@@ -25,9 +25,13 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake.IntakeState;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeCommands.ActuateFlowerCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeCommands.ActuateIntakeCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.GoalTracker;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.ActuateGateCommand;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.ActuateHoodCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.AimTurretCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.SpinScoringIntakeCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.SpinShooterCommand;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringGate;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringHood;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
@@ -44,8 +48,10 @@ public class MyRobot extends Robot {
     FlowerIntake flowerIntake;
     TurretSubsystem turretSubsystem;
     private AimTurretCommand aimTurretCommand;
+    ScoringHood scoringHood;
     DefaultDriveCommand defaultDriveCommand;
     SlowModeCommand slowModeCommand;
+    ScoringGate scoringGate;
     Pose saved;
 
     public LinearOpMode opMode;
@@ -280,7 +286,8 @@ public class MyRobot extends Robot {
             enable();
             drive = new DriveSubsystem(this.hardwareMap, requestedStartPose,
                     alliance.driveOffsetRadians());
-
+            scoringHood = new ScoringHood(this.hardwareMap);
+            scoringGate = new ScoringGate(this.hardwareMap);
             intake = new Intake(this.hardwareMap);
             shooter = new ScoringSubsystem(this.hardwareMap);
             scoringIntake = new ScoringIntakeSubsystem(this.hardwareMap);
@@ -301,7 +308,7 @@ public class MyRobot extends Robot {
             );
             flowerIntake.setState(FlowerIntake.FlowerState.RETRACT);
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
-            shooter.setShooterState(ScoringSubsystem.ShooterState.FORWARD);
+            shooter.setShooterState(ScoringSubsystem.ShooterState.TEST);
             intake.setState(IntakeState.FORWARD);
             aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
             turretSubsystem.setDefaultCommand(aimTurretCommand);
@@ -322,6 +329,9 @@ public class MyRobot extends Robot {
             Button intakeBalls = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button nectarIntakeIncrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_UP);
             Button nectarIntakeDecrease = new GamepadButton(driver, GamepadKeys.Button.DPAD_DOWN);
+            // Shift the robot's X position by 1 in to nudge the turret aim (teammate tuning aid).
+            Button turretRight = new GamepadButton(driver, GamepadKeys.Button.DPAD_RIGHT);
+            Button turretLeft = new GamepadButton(driver, GamepadKeys.Button.DPAD_LEFT);
 
             driverSlowMode
                     .whenPressed(slowModeCommand)
@@ -329,16 +339,21 @@ public class MyRobot extends Robot {
 
             /*autoDrive
                     .whenPressed(new AutoDriveCommand(drive))
-                            .whenReleased(defaultDriveCommand);*/
+                            .whenReleased(defaultDhttps://github.com/Niconut/Decode-49-Regionals.gitriveCommand);*/
             shooterStart
                     .whenPressed(
-                            new ParallelCommandGroup
-                                    (
-                                            new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
-                                            new ActuateIntakeCommand(intake, IntakeState.NECTAR),
-                                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR)
-                                    ))
-                    .whenReleased(new ParallelCommandGroup(
+                            new ParallelCommandGroup(
+                                new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
+                                new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.FORWARD)
+                            )
+                    )
+                    .whenReleased(
+                        new SequentialCommandGroup(
+                            new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.OPEN),
+                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR),
+                            new ActuateIntakeCommand(intake, IntakeState.NECTAR),
+                            new WaitCommand(2000),
+                            new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
                             new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                             new ActuateIntakeCommand(intake, IntakeState.INIT)
                     ));
@@ -364,20 +379,21 @@ public class MyRobot extends Robot {
 
             testStart
                     .whenPressed(
-                            new SequentialCommandGroup
-                                    (
-                                            new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
-                                            new WaitCommand(500),
-                                            new ActuateIntakeCommand(intake, IntakeState.POLLEN),
-                                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN)
-                                    ))
-                    .whenReleased(
                             new ParallelCommandGroup(
-                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
+                                    new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.TEST),
+                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST)
+                            )
+                    )
+                    .whenReleased(
+                            new SequentialCommandGroup(
+                                    new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.OPEN),
+                                    new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN),
+                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN),
+                                    new WaitCommand(2000),
+                                    new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
                                     new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                                     new ActuateIntakeCommand(intake, IntakeState.INIT)
-                            )
-                    );
+                    ));
 
             intakeBalls.whenPressed(
                     new ActuateIntakeCommand(intake, IntakeState.FORWARD)
@@ -401,16 +417,16 @@ public class MyRobot extends Robot {
 
             driverCalibrate.whenPressed(new InstantCommand(() -> resetPose()));
             pollenIncrease.whenPressed(
-                    new InstantCommand(()-> shooter.changePollen(5))
+                    new InstantCommand(()-> shooter.changePollen(10))
             );
             pollenDecrease.whenPressed(
-                    new InstantCommand(()-> shooter.changePollen(-5))
+                    new InstantCommand(()-> shooter.changePollen(-10))
             );
             nectarIncrease.whenPressed(
-                    new InstantCommand(()-> shooter.changeNectar(5))
+                    new InstantCommand(()-> shooter.changeNectar(20))
             );
             nectarDecrease.whenPressed(
-                    new InstantCommand(()-> shooter.changeNectar(-5))
+                    new InstantCommand(()-> shooter.changeNectar(-20))
             );
             kpIncrease.whenPressed(
                     new InstantCommand(()-> shooter.changeKp(5))
@@ -423,6 +439,12 @@ public class MyRobot extends Robot {
             );
             nectarIntakeDecrease.whenPressed(
                     new InstantCommand(()-> intake.changeNectar(-0.05))
+            );
+            turretRight.whenPressed(
+                    new InstantCommand(()-> drive.setPose(drive.getPose().x() - 1, drive.getPose().y(), drive.getPose().heading()))
+            );
+            turretLeft.whenPressed(
+                    new InstantCommand(()-> drive.setPose(drive.getPose().x() + 1, drive.getPose().y(), drive.getPose().heading()))
             );
 
 

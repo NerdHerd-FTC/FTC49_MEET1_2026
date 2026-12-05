@@ -24,8 +24,8 @@ public final class ShootingConfig {
 
 
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.
-    public static volatile double shooterForwardIn = 1.05905512;
-    public static volatile double shooterLeftIn = 0.05905512;
+    public static volatile double shooterForwardIn = 0.987;
+    public static volatile double shooterLeftIn = 0;
     // Shooter direction at turret angle 0 relative to robot forward; CCW positive.
     public static volatile double shooterYawOffsetDeg = 0;
 
@@ -35,11 +35,11 @@ public final class ShootingConfig {
     // turretTicksPerDeg: measure with TURRET TUNER, or motor ticks/rev x gear ratio / 360.
     // Flip turretReversed if positive power turns the turret clockwise.
     // Limits may span up to 720 deg; wider than 360 lets the turret wrap around.
-    public static volatile double turretStartDeg = 0;
+    public static volatile double turretStartDeg = 180;
     public static volatile double turretTicksPerDeg = 5.9444;
     public static volatile boolean turretReversed = false;
-    public static volatile double turretMinDeg = -125;
-    public static volatile double turretMaxDeg = 125;
+    public static volatile double turretMinDeg = 90;
+    public static volatile double turretMaxDeg = 270;
     // PID on angle error in degrees -> motor power.
     public static volatile double turretKp = 0.1;
     public static volatile double turretKi = 0.01;
@@ -60,13 +60,13 @@ public final class ShootingConfig {
     // These are calibration starting points, not surveyed practice-field coordinates.
     // LEFT/RIGHT are from each alliance's driver/operator station looking onto the field.
     public static volatile double redLeftXIn = 59.25;
-    public static volatile double redLeftYIn = 87.77;
+    public static volatile double redLeftYIn = 91.27;
     public static volatile double redRightXIn = 59.25;
-    public static volatile double redRightYIn = 56.23;
+    public static volatile double redRightYIn = 52.73;
     public static volatile double blueLeftXIn = 84.75;
-    public static volatile double blueLeftYIn = 56.23;
+    public static volatile double blueLeftYIn = 52.73;
     public static volatile double blueRightXIn = 84.75;
-    public static volatile double blueRightYIn = 87.77;
+    public static volatile double blueRightYIn = 91.27;
 
 
     // Auto goal pick: switch to the other alliance goal only once it is this many inches closer

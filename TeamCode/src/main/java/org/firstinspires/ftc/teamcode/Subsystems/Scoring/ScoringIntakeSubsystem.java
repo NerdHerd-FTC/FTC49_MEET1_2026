@@ -16,7 +16,7 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
     public CRServo IndexServo;
     public double[] INIT = {0,0};
     public static double[] POLLEN = {-1, -1};
-    public static double[] NECTAR = {-0.5, -0.03};
+    public static double[] NECTAR = {-1, -1};
     public static double[] SLOWTAR = {-0.5, -0.5};
     public static double[] REVERSE = {0.5, 0};
     public static double[] AUTO = {-0.5, -1};
