@@ -25,9 +25,11 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake.IntakeState;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeCommands.ActuateFlowerCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeCommands.ActuateIntakeCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.GoalTracker;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.ActuateHoodCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.AimTurretCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.SpinScoringIntakeCommand;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands.SpinShooterCommand;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringHood;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
@@ -43,6 +45,7 @@ public class MyRobot extends Robot {
     ScoringIntakeSubsystem scoringIntake;
     FlowerIntake flowerIntake;
     TurretSubsystem turretSubsystem;
+    ScoringHood scoringHood;
     DefaultDriveCommand defaultDriveCommand;
     SlowModeCommand slowModeCommand;
     Pose saved;
@@ -282,7 +285,7 @@ public class MyRobot extends Robot {
             enable();
             drive = new DriveSubsystem(this.hardwareMap, fromSavedPose ? saved : alliance.startPose(),
                     alliance.driveOffsetRadians());
-
+            scoringHood = new ScoringHood(this.hardwareMap);
             intake = new Intake(this.hardwareMap);
             shooter = new ScoringSubsystem(this.hardwareMap);
             scoringIntake = new ScoringIntakeSubsystem(this.hardwareMap);
@@ -341,13 +344,16 @@ public class MyRobot extends Robot {
                             .whenReleased(defaultDriveCommand);*/
             shooterStart
                     .whenPressed(
-                            new ParallelCommandGroup
-                                    (
-                                            new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
-                                            new ActuateIntakeCommand(intake, IntakeState.NECTAR),
-                                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR)
-                                    ))
-                    .whenReleased(new ParallelCommandGroup(
+                            new ParallelCommandGroup(
+                                new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
+                                new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.FORWARD)
+                            )
+                    )
+                    .whenReleased(
+                        new SequentialCommandGroup(
+                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR),
+                            new ActuateIntakeCommand(intake, IntakeState.NECTAR),
+                            new WaitCommand(2000),
                             new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
                             new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                             new ActuateIntakeCommand(intake, IntakeState.INIT)
@@ -374,20 +380,19 @@ public class MyRobot extends Robot {
 
             testStart
                     .whenPressed(
-                            new SequentialCommandGroup
-                                    (
-                                            new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
-                                            new WaitCommand(500),
-                                            new ActuateIntakeCommand(intake, IntakeState.POLLEN),
-                                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN)
-                                    ))
-                    .whenReleased(
                             new ParallelCommandGroup(
+                                    new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.TEST)
+                            )
+                    )
+                    .whenReleased(
+                            new SequentialCommandGroup(
+                                    new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN),
+                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN),
+                                    new WaitCommand(2000),
                                     new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
                                     new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                                     new ActuateIntakeCommand(intake, IntakeState.INIT)
-                            )
-                    );
+                    ));
 
             intakeBalls.whenPressed(
                     new ActuateIntakeCommand(intake, IntakeState.FORWARD)
