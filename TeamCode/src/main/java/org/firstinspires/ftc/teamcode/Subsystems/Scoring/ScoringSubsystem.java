@@ -11,8 +11,8 @@ public class ScoringSubsystem extends SubsystemBase {
     public DcMotorEx ShooterLeft;
     public double INIT = 0;
 
-    public static double NECTAR = 3000; //710, 740, 760
-    public static double POLLEN = 2000;
+    public static double NECTAR = 3200; //710, 740, 760
+    public static double POLLEN = 1100;
     public static double AUTOFORWARD = 755;
     public static double BACKWARD = -970;
     public static double SERVO_NECTAR = 0.65;

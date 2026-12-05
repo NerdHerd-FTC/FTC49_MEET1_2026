@@ -14,7 +14,7 @@ public class Intake extends SubsystemBase{
 
     public double FORWARD = 1.0;
     public double POLLEN = 1.0;
-    public double NECTAR = 0.5;
+    public double NECTAR = 1.0;
     public double BACKWARD = -1;
 
     public enum IntakeState{

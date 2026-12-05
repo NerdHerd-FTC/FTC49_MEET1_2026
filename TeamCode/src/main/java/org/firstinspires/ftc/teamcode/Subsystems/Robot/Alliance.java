@@ -17,7 +17,7 @@ public enum Alliance {
 
 
     /** Red path start, from the Pedro visualizer path. Blue's start is this rotated. */
-    public static final Pose RED_START = new Pose(55.2066, 7.7082, Math.toRadians(90));
+    public static final Pose RED_START = new Pose(55.2066, 7.7082, Math.toRadians(-90));
     public static final Pose RED_RESET = new Pose(6, 106, Math.toRadians(90));
 
 

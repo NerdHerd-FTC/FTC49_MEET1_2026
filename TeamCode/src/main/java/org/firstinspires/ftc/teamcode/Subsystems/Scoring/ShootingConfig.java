@@ -35,11 +35,11 @@ public final class ShootingConfig {
     // turretTicksPerDeg: measure with TURRET TUNER, or motor ticks/rev x gear ratio / 360.
     // Flip turretReversed if positive power turns the turret clockwise.
     // Limits may span up to 720 deg; wider than 360 lets the turret wrap around.
-    public static volatile double turretStartDeg = 0;
+    public static volatile double turretStartDeg = 180;
     public static volatile double turretTicksPerDeg = 5.9444;
     public static volatile boolean turretReversed = false;
-    public static volatile double turretMinDeg = -125;
-    public static volatile double turretMaxDeg = 125;
+    public static volatile double turretMinDeg = 90;
+    public static volatile double turretMaxDeg = 270;
     // PID on angle error in degrees -> motor power.
     public static volatile double turretKp = 0.1;
     public static volatile double turretKi = 0.01;
