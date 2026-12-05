@@ -441,6 +441,12 @@ public class MyRobot extends Robot {
             nectarFeederDecrease.whenPressed(
                     new InstantCommand(()-> scoringIntake.changeNectarFeeder(-0.05))
             );
+            turretRight.whenPressed(
+                    new InstantCommand(()-> drive.setPose(drive.getPose().x() - 1, drive.getPose().y(), drive.getPose().heading()))
+            );
+            turretLeft.whenPressed(
+                    new InstantCommand(()-> drive.setPose(drive.getPose().x() + 1, drive.getPose().y(), drive.getPose().heading()))
+            );
 
 
             /*shooterStop

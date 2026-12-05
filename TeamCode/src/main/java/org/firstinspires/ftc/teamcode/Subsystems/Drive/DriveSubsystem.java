@@ -78,6 +78,7 @@ public class DriveSubsystem extends SubsystemBase {
 
     public Pose getPose(){return follower.pose();}
     public void setPose(Pose pose){follower.setPose(pose);}
+    public void setPose(double x, double y, double heading){follower.setPose(new Pose(x, y, heading));}
 
     public void driveTo() {
         Scheduler.reset();

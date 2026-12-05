@@ -24,8 +24,8 @@ public final class ShootingConfig {
 
 
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.
-    public static volatile double shooterForwardIn = 1.05905512;
-    public static volatile double shooterLeftIn = 0.05905512;
+    public static volatile double shooterForwardIn = 0.987;
+    public static volatile double shooterLeftIn = 0;
     // Shooter direction at turret angle 0 relative to robot forward; CCW positive.
     public static volatile double shooterYawOffsetDeg = 0;
 
@@ -60,13 +60,13 @@ public final class ShootingConfig {
     // These are calibration starting points, not surveyed practice-field coordinates.
     // LEFT/RIGHT are from each alliance's driver/operator station looking onto the field.
     public static volatile double redLeftXIn = 59.25;
-    public static volatile double redLeftYIn = 87.77;
+    public static volatile double redLeftYIn = 93.77;
     public static volatile double redRightXIn = 59.25;
-    public static volatile double redRightYIn = 56.23;
+    public static volatile double redRightYIn = 50.23;
     public static volatile double blueLeftXIn = 84.75;
-    public static volatile double blueLeftYIn = 56.23;
+    public static volatile double blueLeftYIn = 50.23;
     public static volatile double blueRightXIn = 84.75;
-    public static volatile double blueRightYIn = 87.77;
+    public static volatile double blueRightYIn = 93.77;
 
 
     // Auto goal pick: switch to the other alliance goal only once it is this many inches closer
