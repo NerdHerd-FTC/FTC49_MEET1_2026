@@ -302,7 +302,7 @@ public class MyRobot extends Robot {
             );
             flowerIntake.setState(FlowerIntake.FlowerState.RETRACT);
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
-            shooter.setShooterState(ScoringSubsystem.ShooterState.FORWARD);
+            shooter.setShooterState(ScoringSubsystem.ShooterState.TEST);
             intake.setState(IntakeState.FORWARD);
             turretSubsystem.setDefaultCommand(
                     new AimTurretCommand(
@@ -348,6 +348,7 @@ public class MyRobot extends Robot {
                                             new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR)
                                     ))
                     .whenReleased(new ParallelCommandGroup(
+                            new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
                             new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                             new ActuateIntakeCommand(intake, IntakeState.INIT)
                     ));
@@ -382,7 +383,7 @@ public class MyRobot extends Robot {
                                     ))
                     .whenReleased(
                             new ParallelCommandGroup(
-                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
+                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
                                     new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
                                     new ActuateIntakeCommand(intake, IntakeState.INIT)
                             )
