@@ -387,11 +387,14 @@ public class MyRobot extends Robot {
                             new SequentialCommandGroup(
                                     new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.OPEN),
                                     new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN),
-                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN),
-                                    new WaitCommand(2000),
-                                    new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
-                                    new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
-                                    new ActuateIntakeCommand(intake, IntakeState.INIT)
+                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN)
+
+                            )
+                    ).whenHeld(
+                            new ParallelCommandGroup(
+                                new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
+                                new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
+                                new ActuateIntakeCommand(intake, IntakeState.INIT)
                             )
                     );
 
