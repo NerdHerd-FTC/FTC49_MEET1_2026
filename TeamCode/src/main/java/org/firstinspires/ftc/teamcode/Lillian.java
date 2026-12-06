@@ -16,8 +16,12 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Subsystems.Intake.FlowerIntake;
+import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Robot.Alliance;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.GoalTracker;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringIntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -28,6 +32,10 @@ public class Lillian extends LinearOpMode {
 
     private Follower follower;
     private TurretSubsystem turret;
+    private ScoringSubsystem shooter;
+    private FlowerIntake flower;
+    private Intake intake;
+    private ScoringIntakeSubsystem scoringIntake;
     private final GoalTracker goals = new GoalTracker();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -49,12 +57,81 @@ public class Lillian extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
+                flowerInit(),
+                shootStart(),
+                intakeBalls(),
+                waitMs(1000),
+                shootBalls(),
+                waitMs(3000),
+                stopShoot(),
                 follow(follower, path1()),
                 follow(follower, path2()),
+                flowerStart(),
+                shootStart(),
+                intakeBalls(),
+                waitMs(3000),
+                shootBalls(),
+                waitMs(3000),
+                stopShoot(),
+                waitMs(1500),
                 follow(follower, path3()),
                 follow(follower, path4()),
                 follow(follower, path5())
         );
+    }
+
+    private Command shootStart() {
+        return instant(() -> shooter.setShooterState(ScoringSubsystem.ShooterState.AUTOFORWARD))
+                .requiring(shooter);
+    }
+    private Command flowerInit() {
+        return instant(() -> flower.setState(FlowerIntake.FlowerState.RETRACT))
+                .requiring(flower);
+    }
+    private Command flowerStart() {
+        return instant(() -> flower.setState(FlowerIntake.FlowerState.INTAKE))
+                .requiring(flower);
+    }
+    private Command intakeBalls() {
+        /*return Command.build()
+                .setExecute(() -> {
+                    intake.setState(Intake.IntakeState.BACKWARD);
+                })
+                .setDone(() -> {
+                    return true;
+                })
+                .requiring(intake);*/
+        return instant(() -> intake.setState(Intake.IntakeState.FORWARD))
+                .requiring(intake);
+
+    }
+
+    private Command shootBalls(){
+        /*return Command.build()
+                .setExecute(() -> {
+                    scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.SHOOT);
+                })
+                .setDone(() -> {
+                    return true;
+                })
+                .requiring(scoringIntake);*/
+        return instant(() -> scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.AUTO))
+                .requiring(scoringIntake);
+
+    }
+
+    private Command stopShoot(){
+        /*return Command.build()
+                .setExecute(() -> {
+                    scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.INIT);
+                })
+                .setDone(() -> {
+                    return true;
+                })
+                .requiring(scoringIntake);*/
+        return instant(() -> scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.INIT))
+                .requiring(scoringIntake);
+
     }
 
     @Override
@@ -63,9 +140,12 @@ public class Lillian extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+        intake = new Intake(hardwareMap);
+        scoringIntake = new ScoringIntakeSubsystem(hardwareMap);
+        shooter = new ScoringSubsystem(hardwareMap);
+        flower = new FlowerIntake(hardwareMap);
         // Auto always zeroes the turret: place it at turretStartDeg before INIT.
         turret = new TurretSubsystem(hardwareMap, true);
-
         waitForStart();
         schedule(autoRoutine());
 
