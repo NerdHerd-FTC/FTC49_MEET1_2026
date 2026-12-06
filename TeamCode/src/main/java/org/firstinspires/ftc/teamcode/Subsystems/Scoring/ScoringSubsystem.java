@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Configurable
 public class ScoringSubsystem extends SubsystemBase {
     private static final double DEFAULT_NECTAR = 3200;
-    private static final double DEFAULT_POLLEN = 1100;
+    private static final double DEFAULT_POLLEN = 1090;
     private static final double DEFAULT_KP = 340;
 
     public DcMotorEx ShooterLeft;

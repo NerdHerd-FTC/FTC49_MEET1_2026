@@ -78,10 +78,10 @@ public final class ShootingConfig {
     // "distance:speed" pairs in inches:ticks/second, distances increasing, at least 2 pairs,
     // e.g. "40:1000,60:1150,80:1300". Speed is linear between pairs and held past the ends.
     // Leave "" (or invalid) to use the fixed NECTAR/POLLEN speed, which the operator d-pad tunes.
-    // The fixed speeds (ScoringSubsystem NECTAR 3200 / POLLEN 1100) are tuned at the auto start
+    // The fixed speeds (ScoringSubsystem NECTAR 3200 / POLLEN 1090) are tuned at the auto start
     // position, about 46 in from the goal: put that in each table, e.g. "46:3200,...".
     public static volatile String nectarShots = "";
-    public static volatile String pollenShots = "";
+    public static volatile String pollenShots = "35.6:1080,46.2:1090,69.2:1190";
 
 
     // Editable distance:velocity pairs, in inches:ticks/second, strictly increasing in distance.
