@@ -391,7 +391,7 @@ public class MyRobot extends Robot {
                                     new ActuateIntakeCommand(intake, IntakeState.POLLEN)
 
                             )
-                    ).whenHeld(
+                    ).whenReleased(
                             new ParallelCommandGroup(
                                 new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
                                 new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
