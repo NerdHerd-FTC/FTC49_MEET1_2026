@@ -121,7 +121,7 @@ public class MyRobot extends Robot {
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
             shooter.setShooterState(ScoringSubsystem.ShooterState.FORWARD);
             intake.setState(IntakeState.FORWARD);
-            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
+            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX, this);
             turretSubsystem.setDefaultCommand(aimTurretCommand);
             Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.LEFT_BUMPER);
             Button shooterStart = new GamepadButton(operator, GamepadKeys.Button.RIGHT_BUMPER);
@@ -312,7 +312,7 @@ public class MyRobot extends Robot {
             shooter.setShooterState(ScoringSubsystem.ShooterState.TEST);
             scoringGate.setState(ScoringGate.ScoringGState.CLOSE);
             intake.setState(IntakeState.FORWARD);
-            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
+            aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX, this);
             turretSubsystem.setDefaultCommand(aimTurretCommand);
 
             Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.RIGHT_BUMPER);
@@ -438,13 +438,6 @@ public class MyRobot extends Robot {
             nectarIntakeDecrease.whenPressed(
                     new InstantCommand(()-> intake.changeNectar(-0.05))
             );
-            turretRight.whenPressed(
-                    new InstantCommand(()-> drive.setPose(drive.getPose().x() - 1, drive.getPose().y(), drive.getPose().heading()))
-            );
-            turretLeft.whenPressed(
-                    new InstantCommand(()-> drive.setPose(drive.getPose().x() + 1, drive.getPose().y(), drive.getPose().heading()))
-            );
-
 
             /*shooterStop
                     .whenPressed(new ParallelCommandGroup
