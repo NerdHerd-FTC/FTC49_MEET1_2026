@@ -43,8 +43,24 @@ public class TurretSubsystem extends SubsystemBase {
         commandedRadians = getAngle();
     }
 
-    public void setPower (double power){
-        motor.setPower(power);
+    public void setPower(double power) {
+        stop();
+        double current = getAngle();
+        double min = Math.toRadians(ShootingConfig.turretMinDeg);
+        double max = Math.toRadians(ShootingConfig.turretMaxDeg);
+        double configuredMaxPower = ShootingConfig.turretMaxPower;
+        if (!Double.isFinite(power) || !Double.isFinite(current) || !Double.isFinite(min)
+                || !Double.isFinite(max) || !Double.isFinite(configuredMaxPower)
+                || min > max || max - min > 4 * Math.PI) {
+            return;
+        }
+        double maxPower = Math.max(0, Math.min(1, configuredMaxPower));
+        double rawPower = Math.max(-maxPower, Math.min(maxPower, power));
+        double anglePower = direction * rawPower;
+        if (current >= max && anglePower > 0) rawPower = 0;
+        if (current <= min && anglePower < 0) rawPower = 0;
+        commandedRadians = current;
+        motor.setPower(rawPower);
     }
 
 
@@ -53,8 +69,10 @@ public class TurretSubsystem extends SubsystemBase {
         double current = getAngle();
         double target = ShotTargeting.nearestTurretAngle(radians, current);
         double kp = ShootingConfig.turretKp, ki = ShootingConfig.turretKi, kd = ShootingConfig.turretKd;
+        double configuredMaxPower = ShootingConfig.turretMaxPower;
         if (!Double.isFinite(current) || !Double.isFinite(target)
-                || !Double.isFinite(kp) || !Double.isFinite(ki) || !Double.isFinite(kd)) {
+                || !Double.isFinite(kp) || !Double.isFinite(ki) || !Double.isFinite(kd)
+                || !Double.isFinite(configuredMaxPower)) {
             stop(); // Brake in place rather than swing on bad input or config.
             return;
         }
@@ -65,7 +83,7 @@ public class TurretSubsystem extends SubsystemBase {
         double dt = lastTime == 0 ? 0 : (now - lastTime) / 1e9;
         lastTime = now;
         double error = Math.toDegrees(target - current);
-        double maxPower = Math.max(0, Math.min(1, ShootingConfig.turretMaxPower));
+        double maxPower = Math.max(0, Math.min(1, configuredMaxPower));
         // D on the measured angle, not the error: a target jump (goal switch, wrap) causes no kick.
         double rate = dt > 0 && Double.isFinite(lastAngle) ? Math.toDegrees(current - lastAngle) / dt : 0;
         lastAngle = current;
@@ -101,7 +119,8 @@ public class TurretSubsystem extends SubsystemBase {
 
 
     public double getAngle() {
-        if (!Double.isFinite(ticksPerDeg) || ticksPerDeg <= 0 || !Double.isFinite(startDeg)) return Double.NaN;
+        if (!PoseStorage.turretZeroed || !Double.isFinite(ticksPerDeg) || ticksPerDeg <= 0
+                || !Double.isFinite(startDeg)) return Double.NaN;
         return Math.toRadians(startDeg + direction * motor.getCurrentPosition() / ticksPerDeg);
     }
 

@@ -40,14 +40,6 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
         IndexServo.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
-    public void changeNectarIndexer (double change){
-        NECTAR[0] += change;
-    }
-
-    public void changeNectarFeeder (double change){
-        NECTAR[1] += change;
-    }
-
     public double getNectarIndexer (){
         return NECTAR[0];
     }

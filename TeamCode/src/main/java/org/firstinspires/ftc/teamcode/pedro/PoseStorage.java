@@ -14,6 +14,8 @@ public final class PoseStorage {
     public static Pose redPose;
     public static Pose bluePose;
 
+    // Turret encoder ticks at the end of the last TeleOp loop, diagnostics only (null if none since app start).
+    public static Integer lastTurretTicks;
 
     // True once any OpMode has zeroed the turret encoder at turretStartDeg. The hub keeps the
     // count between OpModes, so later OpModes must not zero it again wherever the turret is.

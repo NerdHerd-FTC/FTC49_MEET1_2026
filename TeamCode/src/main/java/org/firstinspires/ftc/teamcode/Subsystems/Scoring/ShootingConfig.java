@@ -13,7 +13,7 @@ public final class ShootingConfig {
     // Start poses come from the auto path (Alliance.RED_START, rotated for blue); no settings here.
 
 
-    // Driver Y corner reset. While X and Y are both 0 (unmeasured), Y does nothing.
+    // Driver B corner reset. While X and Y are both 0 (unmeasured), B does nothing.
     // Measure the robot reference point and facing at the corner, then enter them.
     public static volatile double redResetXIn = 0;
     public static volatile double redResetYIn = 0;
@@ -60,13 +60,13 @@ public final class ShootingConfig {
     // These are calibration starting points, not surveyed practice-field coordinates.
     // LEFT/RIGHT are from each alliance's driver/operator station looking onto the field.
     public static volatile double redLeftXIn = 59.25;
-    public static volatile double redLeftYIn = 93.77;
+    public static volatile double redLeftYIn = 91.27;
     public static volatile double redRightXIn = 59.25;
-    public static volatile double redRightYIn = 50.23;
+    public static volatile double redRightYIn = 52.73;
     public static volatile double blueLeftXIn = 84.75;
-    public static volatile double blueLeftYIn = 50.23;
+    public static volatile double blueLeftYIn = 52.73;
     public static volatile double blueRightXIn = 84.75;
-    public static volatile double blueRightYIn = 93.77;
+    public static volatile double blueRightYIn = 91.27;
 
 
     // Auto goal pick: switch to the other alliance goal only once it is this many inches closer
@@ -87,9 +87,5 @@ public final class ShootingConfig {
     public static volatile boolean blueRightCalibrated = false;
 
 
-    public static volatile double kp = 150;
-    public static volatile double ki = 0;
-    public static volatile double kd = 0;
-    public static volatile double kf = 0;
 }
 

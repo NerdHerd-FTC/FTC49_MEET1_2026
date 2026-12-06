@@ -8,16 +8,20 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 @Configurable
 public class ScoringSubsystem extends SubsystemBase {
+    private static final double DEFAULT_NECTAR = 3200;
+    private static final double DEFAULT_POLLEN = 1100;
+    private static final double DEFAULT_KP = 340;
+
     public DcMotorEx ShooterLeft;
     public double INIT = 0;
 
-    public static double NECTAR = 3200; //710, 740, 760
-    public static double POLLEN = 1100;
+    public static double NECTAR = DEFAULT_NECTAR; //710, 740, 760
+    public static double POLLEN = DEFAULT_POLLEN;
     public static double AUTOFORWARD = 755;
     public static double BACKWARD = -970;
     public static double SERVO_NECTAR = 0.65;
     public static double SERVO_POLLEN = 0.25;
-    public static double kp = 340;// 170
+    public static double kp = DEFAULT_KP;// 170
     public static double ki = 0;
     public static double kd = 0.001;
     public static double kf = 0;// 0
@@ -55,6 +59,10 @@ public class ScoringSubsystem extends SubsystemBase {
     public double getPollenPower() {return POLLEN;}
     public double getNectarPower() {return NECTAR;}
     public double getKp() {return kp;}
+
+    public static boolean isTuningChanged() {
+        return NECTAR != DEFAULT_NECTAR || POLLEN != DEFAULT_POLLEN || kp != DEFAULT_KP;
+    }
 
     public void setShooterState (ShooterState state) { //Look into follow of shooter motors
         double vel = 0;

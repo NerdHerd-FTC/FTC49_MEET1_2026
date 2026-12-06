@@ -159,7 +159,6 @@ public class Lillian extends LinearOpMode {
             follower.update();
             Scheduler.execute();
             PoseStorage.redPose = follower.pose();
-            PoseStorage.bluePose = follower.pose();
 
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
@@ -168,6 +167,10 @@ public class Lillian extends LinearOpMode {
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
                 telemetry.addData("Path number", follower.pathIndex());
+            }
+
+            if (ScoringSubsystem.isTuningChanged()) {
+                telemetry.addData("Shooter warning", "SHOOTER TUNING CHANGED: restart app to reset");
             }
 
             telemetry.update();
