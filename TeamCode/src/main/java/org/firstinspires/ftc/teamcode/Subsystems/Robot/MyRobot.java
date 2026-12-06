@@ -53,6 +53,7 @@ public class MyRobot extends Robot {
     SlowModeCommand slowModeCommand;
     ScoringGate scoringGate;
     Pose saved;
+    public boolean hoodMode = false;
 
     public LinearOpMode opMode;
 
@@ -309,6 +310,7 @@ public class MyRobot extends Robot {
             flowerIntake.setState(FlowerIntake.FlowerState.RETRACT);
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
             shooter.setShooterState(ScoringSubsystem.ShooterState.TEST);
+            scoringGate.setState(ScoringGate.ScoringGState.CLOSE);
             intake.setState(IntakeState.FORWARD);
             aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
             turretSubsystem.setDefaultCommand(aimTurretCommand);
@@ -340,23 +342,21 @@ public class MyRobot extends Robot {
             /*autoDrive
                     .whenPressed(new AutoDriveCommand(drive))
                             .whenReleased(defaultDhttps://github.com/Niconut/Decode-49-Regionals.gitriveCommand);*/
-            shooterStart
-                    .whenPressed(
+            testStart.whenPressed(
+                    new ConditionalCommand(
                             new ParallelCommandGroup(
-                                new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
-                                new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.FORWARD)
-                            )
+                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST),
+                                    new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.TEST),
+                                    new InstantCommand(()-> hoodMode = false)
+                            ),
+                            new ParallelCommandGroup(
+                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.FORWARD),
+                                    new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.FORWARD),
+                                    new InstantCommand(()-> hoodMode = true)
+                            ),
+                            ()-> {return (hoodMode);}
                     )
-                    .whenReleased(
-                        new SequentialCommandGroup(
-                            new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.OPEN),
-                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.NECTAR),
-                            new ActuateIntakeCommand(intake, IntakeState.NECTAR),
-                            new WaitCommand(2000),
-                            new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
-                            new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
-                            new ActuateIntakeCommand(intake, IntakeState.INIT)
-                    ));
+            );
 
             intakeReverse
                     .whenPressed(
@@ -377,23 +377,21 @@ public class MyRobot extends Robot {
                     .whenReleased(new ActuateFlowerCommand(flowerIntake, FlowerIntake.FlowerState.RETRACT));
 
 
-            testStart
+            shooterStart
                     .whenPressed(
-                            new ParallelCommandGroup(
-                                    new ActuateHoodCommand(scoringHood, ScoringHood.HoodState.TEST),
-                                    new SpinShooterCommand(shooter, ScoringSubsystem.ShooterState.TEST)
-                            )
-                    )
-                    .whenReleased(
                             new SequentialCommandGroup(
                                     new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.OPEN),
                                     new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.POLLEN),
-                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN),
-                                    new WaitCommand(2000),
-                                    new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
-                                    new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
-                                    new ActuateIntakeCommand(intake, IntakeState.INIT)
-                    ));
+                                    new ActuateIntakeCommand(intake, IntakeState.POLLEN)
+
+                            )
+                    ).whenReleased(
+                            new ParallelCommandGroup(
+                                new ActuateGateCommand(scoringGate, ScoringGate.ScoringGState.CLOSE),
+                                new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.INIT),
+                                new ActuateIntakeCommand(intake, IntakeState.INIT)
+                            )
+                    );
 
             intakeBalls.whenPressed(
                     new ActuateIntakeCommand(intake, IntakeState.FORWARD)
