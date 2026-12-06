@@ -74,6 +74,16 @@ public final class ShootingConfig {
     public static volatile double goalSwitchMarginIn = 6;
 
 
+    // Shooter speed by distance to the goal, for the NECTAR (operator RB) and POLLEN (operator LB) shots.
+    // "distance:speed" pairs in inches:ticks/second, distances increasing, at least 2 pairs,
+    // e.g. "40:1000,60:1150,80:1300". Speed is linear between pairs and held past the ends.
+    // Leave "" (or invalid) to use the fixed NECTAR/POLLEN speed, which the operator d-pad tunes.
+    // The fixed speeds (ScoringSubsystem NECTAR 3200 / POLLEN 1100) are tuned at the auto start
+    // position, about 46 in from the goal: put that in each table, e.g. "46:3200,...".
+    public static volatile String nectarShots = "";
+    public static volatile String pollenShots = "";
+
+
     // Editable distance:velocity pairs, in inches:ticks/second, strictly increasing in distance.
     // Seeds reproduce the old branch's formula at 70 and 76.05 inches; NOT measured calibration.
     public static volatile String redLeftShots = "70:950,76.05:1000";
