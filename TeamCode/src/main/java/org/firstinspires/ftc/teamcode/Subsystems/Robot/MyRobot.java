@@ -454,6 +454,7 @@ public class MyRobot extends Robot {
         alliance.savePose(pose);
         // Goals are rebuilt every loop so Panels edits apply live.
         shot = goals.update(pose, alliance.leftGoal(), alliance.rightGoal());
+        shooter.setDistance(shot == null ? Double.NaN : shot.distanceIn);
         if (turretSubsystem != null) PoseStorage.lastTurretTicks = turretSubsystem.getTicks();
         // run() polls buttons and runs the FTCLib scheduler.
         opMode.telemetry.addData("Start pose from", fromSavedPose ? "saved last run" : "auto start (no saved pose)");
@@ -461,6 +462,7 @@ public class MyRobot extends Robot {
         opMode.telemetry.addData("Pose 1st read", fmt(firstReadPose));
         opMode.telemetry.addData("Pose now", fmt(pose));
         opMode.telemetry.addData("Goal", goals.isLeft() ? "LEFT" : "RIGHT");
+        opMode.telemetry.addData("Distance to goal (in)", shot == null ? "none" : Math.round(shot.distanceIn * 10) / 10.0);
         opMode.telemetry.addData("Turret ticks end of last run", prevTurretTicks == null ? "none" : prevTurretTicks);
         opMode.telemetry.addData("Turret ticks at start", startTurretTicks == null ? "none" : startTurretTicks);
         if (turretSubsystem != null) {
@@ -473,6 +475,9 @@ public class MyRobot extends Robot {
             if (shot != null) opMode.telemetry.addData("Shot target angle (deg)", Math.toDegrees(shot.turretRadians));
         }
         opMode.telemetry.addData("ShooterPower", shooter.getVelocity());
+        opMode.telemetry.addData("Shot mode (operator LB)", hoodMode ? "NECTAR" : "POLLEN");
+        opMode.telemetry.addData("Shooter target speed", Math.round(shooter.getTargetVelocity())
+                + (shooter.isFromTable() ? " (from table)" : " (fixed)"));
         opMode.telemetry.addData("PollenPower", shooter.getPollenPower());
         opMode.telemetry.addData("NectarPower", shooter.getNectarPower());
         opMode.telemetry.addData("Kp ", shooter.getKp());

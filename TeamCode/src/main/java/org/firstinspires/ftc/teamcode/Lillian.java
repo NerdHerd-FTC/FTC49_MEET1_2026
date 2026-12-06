@@ -18,8 +18,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.FlowerIntake;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
+import org.firstinspires.ftc.teamcode.Subsystems.Robot.Alliance;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.GoalTracker;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringSubsystem;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
+import org.firstinspires.ftc.teamcode.Subsystems.Scoring.TurretSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 
@@ -31,10 +35,12 @@ public class Lillian extends LinearOpMode {
     private FlowerIntake flower;
     private Intake intake;
     private ScoringIntakeSubsystem scoringIntake;
+    private TurretSubsystem turret;
+    private final GoalTracker goals = new GoalTracker();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(55.2066, 7.7082, 90);
+    private final Pose start = poseFactory.of(55.2066, 7.7082, -90);
     private final Pose point1 = poseFactory.of(55.2179, 14.3209, 89.9017);
     private final Pose path1Start = poseFactory.of(55.2179, 14.3209, 90);
     private final Pose path1 = poseFactory.of(13.8439, 19.0614, -90);
@@ -151,6 +157,8 @@ public class Lillian extends LinearOpMode {
         scoringIntake = new ScoringIntakeSubsystem(hardwareMap);
         shooter = new ScoringSubsystem(hardwareMap);
         flower = new FlowerIntake(hardwareMap);
+        // Auto always zeroes the turret: place it at turretStartDeg before INIT.
+        turret = new TurretSubsystem(hardwareMap, true);
 
         waitForStart();
         schedule(autoRoutine());
@@ -160,9 +168,20 @@ public class Lillian extends LinearOpMode {
             Scheduler.execute();
             PoseStorage.redPose = follower.pose();
 
+            // Turret aims at the nearer red goal from the path pose every loop, same as TeleOp.
+            ShotTargeting.Solution shot = goals.update(follower.pose(), Alliance.RED.leftGoal(), Alliance.RED.rightGoal());
+            if (shot != null && Double.isFinite(shot.turretRadians)) turret.setAngle(shot.turretRadians);
+            else turret.stop();
+            PoseStorage.lastTurretTicks = turret.getTicks();
+
             telemetry.addData("x", follower.pose().x());
             telemetry.addData("y", follower.pose().y());
             telemetry.addData("heading", follower.pose().heading());
+
+            telemetry.addData("Goal", goals.isLeft() ? "LEFT" : "RIGHT");
+            telemetry.addData("Distance to goal (in)", shot == null ? "none" : Math.round(shot.distanceIn * 10) / 10.0);
+            telemetry.addData("Turret angle now (deg)", Math.toDegrees(turret.getAngle()));
+            telemetry.addData("Turret target (deg)", Math.toDegrees(turret.getCommandedAngle()));
 
             if (follower.currentPath() != null) {
                 telemetry.addData("Current path distance remaining", follower.distanceToEndpoint());
@@ -175,6 +194,7 @@ public class Lillian extends LinearOpMode {
 
             telemetry.update();
         }
+        turret.stop();
     }
 
     public Path path1() {

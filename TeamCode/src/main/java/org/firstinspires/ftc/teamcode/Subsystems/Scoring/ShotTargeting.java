@@ -102,6 +102,14 @@ public final class ShotTargeting {
     }
 
 
+    /** Speed for this distance from a "distance:speed,..." table, or NaN if the table or distance is invalid. */
+    public double speedFor(String table, double distanceIn) {
+        parseIfChanged(table);
+        if (distances.length < 2 || !Double.isFinite(distanceIn)) return Double.NaN;
+        return interpolate(distanceIn, distances, velocities);
+    }
+
+
     private static double interpolate(double distance, double[] d, double[] v) {
         if (distance <= d[0]) return v[0];
         for (int i = 1; i < d.length; i++) {
