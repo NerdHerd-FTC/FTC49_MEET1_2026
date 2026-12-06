@@ -482,6 +482,7 @@ public class MyRobot extends Robot {
             if (shot != null) opMode.telemetry.addData("Shot target angle (deg)", Math.toDegrees(shot.turretRadians));
         }
         opMode.telemetry.addData("ShooterPower", shooter.getVelocity());
+        opMode.telemetry.addData("Shot mode (operator LB)", hoodMode ? "NECTAR" : "POLLEN");
         opMode.telemetry.addData("Shooter target speed", Math.round(shooter.getTargetVelocity())
                 + (shooter.isFromTable() ? " (from table)" : " (fixed)"));
         opMode.telemetry.addData("PollenPower", shooter.getPollenPower());
