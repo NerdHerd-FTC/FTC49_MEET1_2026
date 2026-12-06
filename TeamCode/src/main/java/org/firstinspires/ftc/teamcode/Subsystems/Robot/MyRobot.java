@@ -311,6 +311,7 @@ public class MyRobot extends Robot {
             flowerIntake.setState(FlowerIntake.FlowerState.RETRACT);
             CommandScheduler.getInstance().setDefaultCommand(drive, defaultDriveCommand);
             shooter.setShooterState(ScoringSubsystem.ShooterState.TEST);
+            scoringGate.setState(ScoringGate.ScoringGState.CLOSE);
             intake.setState(IntakeState.FORWARD);
             turretSubsystem.setDefaultCommand(
                     new AimTurretCommand(
