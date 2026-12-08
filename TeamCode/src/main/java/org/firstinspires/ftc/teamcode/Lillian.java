@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 
 @Autonomous(name = "Lillian", group = "Autonomous")
 public class Lillian extends LinearOpMode {
+    private static final long GATE_OPEN_MS = 250;
 
     private Follower follower;
     private TurretSubsystem turret;
@@ -59,17 +60,22 @@ public class Lillian extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
                 flowerInit(),
-                intakeBalls(),
-                shootStart(),
-                waitMs(4000),
-                shootBalls(),
+                setGate(ScoringGate.ScoringGState.CLOSE),
+                startIntake(),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                setShooter(ScoringSubsystem.ShooterState.AUTOFORWARD),
+                waitMs(3000),
+                setGate(ScoringGate.ScoringGState.OPEN),
+                waitMs(1500),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(2000),
-                stopShoot(),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                setGate(ScoringGate.ScoringGState.CLOSE),
                 follow(follower, path1()),
                 waitMs(1500),
                 parallel(
                         sequential(
-                                waitUntil(() -> !follower.isBusy() || follower.distanceToEndpoint() <= 6),
+                                waitUntil(() -> !follower.isBusy() || follower.completion() >= 0.5),
                                 flowerStart()
                         ),
                         waitMs(2000),
@@ -77,72 +83,64 @@ public class Lillian extends LinearOpMode {
                 ),
 
                 // Shoot the pieces collected on path 1 before approaching the flower.
-                shootBalls(),
+                setGate(ScoringGate.ScoringGState.OPEN),
+                waitMs(GATE_OPEN_MS),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(2000),
-                stopShoot(),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                setGate(ScoringGate.ScoringGState.CLOSE),
 
-
-                intakeBalls(),
+                setGate(ScoringGate.ScoringGState.CLOSE),
+                startIntake(),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
                 follow(follower, path3()),
-                shootBalls(),
+                setGate(ScoringGate.ScoringGState.OPEN),
+                waitMs(GATE_OPEN_MS),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(5000),
-                stopShoot(),
+                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                setGate(ScoringGate.ScoringGState.CLOSE),
+                setShooter(ScoringSubsystem.ShooterState.INIT),
 
                 // Back away with the flower intake deployed, then retract.
                 follow(follower, Paths.line(point3, point2).linear(point3, point2)),
                 flowerInit(),
                 parallel(
-
                         sequential(
-                                waitUntil(() -> !follower.isBusy() || follower.distanceToEndpoint() <= 6),
+                                waitUntil(() -> !follower.isBusy() || follower.completion() >= 0.5),
                                 flowerStart()
                         ),
                         follow(follower, path4())
                 ),
-                waitMs(3000),
+                waitMs(2000),
                 parallel(follow(follower, path5()), flowerInit())
         );
     }
 
-    private Command shootStart() {
-        return instant(() -> shooter.setShooterState(ScoringSubsystem.ShooterState.AUTOFORWARD))
-                .requiring(shooter);
+    private Command setShooter(ScoringSubsystem.ShooterState state) {
+        return instant(() -> shooter.setShooterState(state)).requiring(shooter);
     }
+
+    private Command setGate(ScoringGate.ScoringGState state) {
+        return instant(() -> ScoringGate.setState(state)).requiring(scoringGate);
+    }
+
+    private Command startIntake() {
+        return instant(() -> intake.setState(Intake.IntakeState.FORWARD)).requiring(intake);
+    }
+
+    private Command setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState state) {
+        return instant(() -> scoringIntake.setScoringIntakeState(state)).requiring(scoringIntake);
+    }
+
     private Command flowerInit() {
         return instant(() -> flower.setState(FlowerIntake.FlowerState.RETRACT))
                 .requiring(flower);
     }
+
     private Command flowerStart() {
         return instant(() -> flower.setState(FlowerIntake.FlowerState.INTAKE))
                 .requiring(flower);
-    }
-    private Command intakeBalls() {
-        return sequential(
-                instant(() -> ScoringGate.setState(ScoringGate.ScoringGState.CLOSE))
-                        .requiring(scoringGate),
-                instant(() -> intake.setState(Intake.IntakeState.FORWARD))
-                        .requiring(intake),
-                instant(() -> scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE))
-                        .requiring(scoringIntake)
-        );
-    }
-
-    private Command shootBalls() {
-        return sequential(
-                instant(() -> ScoringGate.setState(ScoringGate.ScoringGState.OPEN))
-                        .requiring(scoringGate),
-                instant(() -> scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.AUTO))
-                        .requiring(scoringIntake)
-        );
-    }
-
-    private Command stopShoot() {
-        return sequential(
-                instant(() -> scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE))
-                        .requiring(scoringIntake),
-                instant(() -> ScoringGate.setState(ScoringGate.ScoringGState.CLOSE))
-                        .requiring(scoringGate)
-        );
     }
 
     @Override
