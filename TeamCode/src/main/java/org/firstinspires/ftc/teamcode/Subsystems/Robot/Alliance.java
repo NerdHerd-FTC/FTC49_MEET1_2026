@@ -16,11 +16,6 @@ public enum Alliance {
     RED, BLUE;
 
 
-    /** Red path start, from the Pedro visualizer path. Blue's start is this rotated. */
-    public static final Pose RED_START = new Pose(55.2066, 7.7082, Math.toRadians(-90));
-
-
-
     /** Converts a pose written in red coordinates to this alliance. */
     public Pose fromRed(Pose red) {
         if (this == RED) return red;
@@ -28,7 +23,12 @@ public enum Alliance {
     }
 
 
-    public Pose startPose() { return fromRed(RED_START); }
+    /** Bumper square to the alliance wall, six inches toward the loading zone from midfield. */
+    public Pose startPose() {
+        double offset = ShootingConfig.teleOpWallOffsetIn;
+        if (!Double.isFinite(offset) || offset <= 0 || offset >= 72) offset = 9;
+        return fromRed(new Pose(offset, 78, Math.PI));
+    }
 
 
     /** Field-centric offset so stick-forward points away from this alliance's driver station. */
@@ -38,40 +38,25 @@ public enum Alliance {
     // LEFT/RIGHT are from this alliance's station looking onto the field.
     public ShotTargeting.Goal leftGoal() {
         return this == RED
-                ? new ShotTargeting.Goal(ShootingConfig.redLeftXIn, ShootingConfig.redLeftYIn,
-                ShootingConfig.redLeftShots, ShootingConfig.redLeftCalibrated)
-                : new ShotTargeting.Goal(ShootingConfig.blueLeftXIn, ShootingConfig.blueLeftYIn,
-                ShootingConfig.blueLeftShots, ShootingConfig.blueLeftCalibrated);
+                ? new ShotTargeting.Goal(ShootingConfig.redLeftXIn, ShootingConfig.redLeftYIn)
+                : new ShotTargeting.Goal(ShootingConfig.blueLeftXIn, ShootingConfig.blueLeftYIn);
     }
 
 
     public ShotTargeting.Goal rightGoal() {
         return this == RED
-                ? new ShotTargeting.Goal(ShootingConfig.redRightXIn, ShootingConfig.redRightYIn,
-                ShootingConfig.redRightShots, ShootingConfig.redRightCalibrated)
-                : new ShotTargeting.Goal(ShootingConfig.blueRightXIn, ShootingConfig.blueRightYIn,
-                ShootingConfig.blueRightShots, ShootingConfig.blueRightCalibrated);
+                ? new ShotTargeting.Goal(ShootingConfig.redRightXIn, ShootingConfig.redRightYIn)
+                : new ShotTargeting.Goal(ShootingConfig.blueRightXIn, ShootingConfig.blueRightYIn);
     }
 
 
-    /** Driver B corner pose, or null while it is still the (0, 0) placeholder. */
-    public Pose resetPose() {
-        double x = this == RED ? ShootingConfig.redResetXIn : ShootingConfig.blueResetXIn;
-        double y = this == RED ? ShootingConfig.redResetYIn : ShootingConfig.blueResetYIn;
-        double h = this == RED ? ShootingConfig.redResetHeadingDeg : ShootingConfig.blueResetHeadingDeg;
-        // A robot's center can never be at the field corner, so (0, 0) means "not measured yet".
-        if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(h) || (x == 0 && y == 0)) {
-            return null;
-        }
-        return new Pose(x, y, Math.toRadians(h));
-    }
-
-
-    /** Last pose saved by an auto or TeleOp of this alliance, or null if none this app session. */
+    /** Pending autonomous pose for the next TeleOp start, or null for a standalone start. */
     public Pose savedPose() { return this == RED ? PoseStorage.redPose : PoseStorage.bluePose; }
 
 
     public void savePose(Pose pose) {
+        if (pose != null && (!Double.isFinite(pose.x()) || !Double.isFinite(pose.y())
+                || !Double.isFinite(pose.heading()))) return;
         if (this == RED) PoseStorage.redPose = pose;
         else PoseStorage.bluePose = pose;
     }

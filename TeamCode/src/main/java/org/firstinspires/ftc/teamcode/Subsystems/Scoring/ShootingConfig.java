@@ -10,17 +10,8 @@ public final class ShootingConfig {
     private ShootingConfig() {}
 
 
-    // Start poses come from the auto path (Alliance.RED_START, rotated for blue); no settings here.
-
-
-    // Driver B corner reset. While X and Y are both 0 (unmeasured), B does nothing.
-    // Measure the robot reference point and facing at the corner, then enter them.
-    public static volatile double redResetXIn = 0;
-    public static volatile double redResetYIn = 0;
-    public static volatile double redResetHeadingDeg = 0;
-    public static volatile double blueResetXIn = 0;
-    public static volatile double blueResetYIn = 0;
-    public static volatile double blueResetHeadingDeg = 0;
+    // Distance from the inside wall to Pedro's robot reference point with the front bumper flush.
+    public static volatile double teleOpWallOffsetIn = 9;
 
 
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.
@@ -74,7 +65,7 @@ public final class ShootingConfig {
     public static volatile double goalSwitchMarginIn = 6;
 
 
-    // Shooter speed by distance to the goal, for the NECTAR (operator RB) and POLLEN (operator LB) shots.
+    // Shooter speed by distance to the goal. Lillian also uses the POLLEN table.
     // "distance:speed" pairs in inches:ticks/second, distances increasing, at least 2 pairs,
     // e.g. "40:1000,60:1150,80:1300". Speed is linear between pairs and held past the ends.
     // Leave "" (or invalid) to use the fixed NECTAR/POLLEN speed, which the operator d-pad tunes.
@@ -82,20 +73,4 @@ public final class ShootingConfig {
     // position, about 46 in from the goal: put that in each table, e.g. "46:3200,...".
     public static volatile String nectarShots = "";
     public static volatile String pollenShots = "35.6:1080,46.2:1090,69.2:1190";
-
-
-    // Editable distance:velocity pairs, in inches:ticks/second, strictly increasing in distance.
-    // Seeds reproduce the old branch's formula at 70 and 76.05 inches; NOT measured calibration.
-    public static volatile String redLeftShots = "70:950,76.05:1000";
-    public static volatile String redRightShots = "70:950,76.05:1000";
-    public static volatile String blueLeftShots = "70:950,76.05:1000";
-    public static volatile String blueRightShots = "70:950,76.05:1000";
-    // Calibration reminder in telemetry only; these flags do not prevent feeding.
-    public static volatile boolean redLeftCalibrated = false;
-    public static volatile boolean redRightCalibrated = false;
-    public static volatile boolean blueLeftCalibrated = false;
-    public static volatile boolean blueRightCalibrated = false;
-
-
 }
-

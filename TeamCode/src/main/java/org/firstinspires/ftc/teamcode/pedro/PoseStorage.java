@@ -9,8 +9,7 @@ public final class PoseStorage {
     private PoseStorage() { }
 
 
-    // Autos and TeleOps update their own field every loop and on exit, including interrupted runs.
-    // Null means no pose has been saved since the Robot Controller app started.
+    // Autonomous updates the pose every loop. TeleOp clears it after loading it at START.
     public static Pose redPose;
     public static Pose bluePose;
 

@@ -19,7 +19,7 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
     public static double[] NECTAR = {-1, -1};
     public static double[] SLOWTAR = {-0.5, -0.5};
     public static double[] REVERSE = {0.5, 0};
-    public static double[] AUTO = {-0.5, -1};
+    public static double[] AUTO = {-1, -1};
 
 
     public enum ScoringIntakeState{
@@ -28,6 +28,7 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
         NECTAR,
         SLOWTAR,
         REVERSE,
+        AUTO_INTAKE,
         AUTO
     }
 
@@ -64,6 +65,7 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
             case REVERSE:
                 vel = REVERSE;
                 break;
+            case AUTO_INTAKE:
             case AUTO:
                 vel = AUTO;
                 break;
@@ -72,6 +74,6 @@ public class ScoringIntakeSubsystem extends SubsystemBase {
                 break;
         }
         IntakeBack.setPower(vel[0]);
-        IndexServo.setPower(vel[1]);
+        IndexServo.setPower(state == ScoringIntakeState.AUTO_INTAKE ? 0 : vel[1]);
     }
 }

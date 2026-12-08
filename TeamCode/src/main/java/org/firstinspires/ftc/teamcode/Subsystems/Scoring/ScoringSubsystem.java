@@ -68,11 +68,14 @@ public class ScoringSubsystem extends SubsystemBase {
     public double getKp() {return kp;}
     public double getTargetVelocity() {return targetVelocity;}
     public boolean isFromTable() {return fromTable;}
+    public ShooterState getShooterState() {return state;}
 
-    /** Called every loop: the NECTAR and POLLEN speeds follow the distance to the goal. */
+    /** Refreshes the active shot speed from the current distance to the goal. */
     public void setDistance(double distanceIn) {
         this.distanceIn = distanceIn;
-        if (state == ShooterState.FORWARD || state == ShooterState.TEST) setShooterState(state);
+        if (state == ShooterState.FORWARD || state == ShooterState.TEST || state == ShooterState.AUTOFORWARD) {
+            setShooterState(state);
+        }
     }
 
     /** Table speed at the current distance, or the fixed speed if the table is empty/invalid. */
@@ -105,7 +108,7 @@ public class ScoringSubsystem extends SubsystemBase {
                 pos = -SERVO_POLLEN;
                 break;
             case AUTOFORWARD:
-                vel = AUTOFORWARD;
+                vel = speed(pollenTable, ShootingConfig.pollenShots, AUTOFORWARD);
                 pos = SERVO_POLLEN;
                 break;
             case TEST:

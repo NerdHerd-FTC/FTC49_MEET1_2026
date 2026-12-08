@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Robot.MyRobot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class DriveSubsystem extends SubsystemBase {
-    private final double fieldOffsetRadians;
+    private double fieldOffsetRadians;
     private MyRobot robot;
     private Follower follower;
     public boolean fieldOriented = true;
@@ -68,6 +68,12 @@ public class DriveSubsystem extends SubsystemBase {
             follower.update();
         }
 
+    }
+
+    /** Treat the robot's current facing as stick-forward without changing localization. */
+    public void setFieldForwardFromHeading() {
+        double heading = follower.pose().heading();
+        if (Double.isFinite(heading)) fieldOffsetRadians = -heading;
     }
 
     public void setFieldOriented(boolean fieldOriented) {

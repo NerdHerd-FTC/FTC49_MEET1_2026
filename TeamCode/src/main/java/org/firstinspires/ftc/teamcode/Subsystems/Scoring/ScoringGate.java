@@ -10,9 +10,9 @@ import org.firstinspires.ftc.teamcode.Subsystems.Robot.MyRobot;
 @Configurable
 public class ScoringGate extends SubsystemBase {
     private MyRobot robot;
-    private Servo GateServo;
-    public static double CLOSE = 0.45;
-    public static double OPEN = 0.35;
+    private static Servo GateServo;
+    public static double CLOSE = 0.50;
+    public static double OPEN = 0.20;
 
     public enum ScoringGState {
         CLOSE,
@@ -29,7 +29,7 @@ public class ScoringGate extends SubsystemBase {
 
     public double getPosition(){return GateServo.getPosition();}
 
-    public void setState(ScoringGState state){
+    public static void setState(ScoringGState state){
         double pos = 0;
         switch (state){
             case CLOSE:

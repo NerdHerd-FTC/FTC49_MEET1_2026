@@ -11,37 +11,13 @@ public final class ShotTargeting {
     private double[] velocities = new double[0];
 
 
-    public Solution calculate(Pose pose, Goal goal) {
-        return calculate(pose, goal.x, goal.y, goal.shots, goal.calibrated);
-    }
-
-
-    public Solution calculate(Pose pose, double goalX, double goalY, String shots, boolean calibrated) {
-        double h = pose.heading();
-        double shooterX = pivotX(pose);
-        double shooterY = pivotY(pose);
-        double distance = Math.hypot(goalX - shooterX, goalY - shooterY);
+    public static Solution calculate(Pose pose, Goal goal) {
+        double dx = goal.x - pivotX(pose);
+        double dy = goal.y - pivotY(pose);
         // Robot-relative turret angle; the drivetrain is never turned to aim.
-        double turret = wrap(Math.atan2(goalY - shooterY, goalX - shooterX) - h
+        double turret = wrap(Math.atan2(dy, dx) - pose.heading()
                 - Math.toRadians(ShootingConfig.shooterYawOffsetDeg));
-        boolean reachable = Double.isFinite(equivalentInRange(turret, 0));
-        parseIfChanged(shots);
-        if (!Double.isFinite(distance) || distance < 0.001 || !Double.isFinite(turret)) {
-            return new Solution(distance, turret, false, 0, "Invalid pose/target");
-        }
-        if (distances.length < 2) {
-            return new Solution(distance, turret, reachable, 0, "Invalid shot table");
-        }
-        double velocity = interpolate(distance, distances, velocities);
-        // Every problem that applies, not just the first.
-        StringBuilder warning = new StringBuilder();
-        if (!reachable) warning.append("Target outside turret travel; turn robot. ");
-        if (distance < distances[0] || distance > distances[distances.length - 1]) {
-            warning.append("Outside calibrated range. ");
-        }
-        if (!calibrated) warning.append("Cell needs calibration.");
-        String text = warning.toString().trim();
-        return new Solution(distance, turret, reachable, velocity, text.isEmpty() ? null : text);
+        return new Solution(Math.hypot(dx, dy), turret);
     }
 
 
@@ -166,36 +142,23 @@ public final class ShotTargeting {
     }
 
 
-    /** One scoring opening: field position plus its own shot table. */
+    /** Field position of one scoring opening. */
     public static final class Goal {
         public final double x, y;
-        public final String shots;
-        public final boolean calibrated;
 
-
-        public Goal(double x, double y, String shots, boolean calibrated) {
+        public Goal(double x, double y) {
             this.x = x;
             this.y = y;
-            this.shots = shots;
-            this.calibrated = calibrated;
         }
     }
 
 
     public static final class Solution {
-        public final double distanceIn, turretRadians, velocityTicksPerSecond;
-        public final boolean turretReachable;
-        public final String warning;
+        public final double distanceIn, turretRadians;
 
-
-        public Solution(double distance, double turret, boolean reachable, double velocity,
-                        String warning) {
-            distanceIn = distance;
-            turretRadians = turret;
-            turretReachable = reachable;
-            velocityTicksPerSecond = velocity;
-            this.warning = warning;
+        public Solution(double distanceIn, double turretRadians) {
+            this.distanceIn = distanceIn;
+            this.turretRadians = turretRadians;
         }
     }
 }
-
