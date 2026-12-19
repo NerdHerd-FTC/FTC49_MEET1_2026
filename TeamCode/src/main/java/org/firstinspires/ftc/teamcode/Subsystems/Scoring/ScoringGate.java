@@ -29,7 +29,7 @@ public class ScoringGate extends SubsystemBase {
 
     public double getPosition(){return GateServo.getPosition();}
 
-    public static void setState(ScoringGState state){
+    public void setState(ScoringGState state){
         double pos = 0;
         switch (state){
             case CLOSE:

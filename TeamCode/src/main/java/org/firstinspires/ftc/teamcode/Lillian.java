@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -22,7 +21,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Robot.Alliance;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.GoalTracker;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringGate;
-import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringIntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringSubsystem;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.TurretSubsystem;
@@ -39,7 +37,6 @@ public class Lillian extends LinearOpMode {
     private ScoringGate scoringGate;
     private FlowerIntake flower;
     private Intake intake;
-    private ScoringIntakeSubsystem scoringIntake;
     private final GoalTracker goals = new GoalTracker();
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -62,14 +59,10 @@ public class Lillian extends LinearOpMode {
                 flowerInit(),
                 setGate(ScoringGate.ScoringGState.CLOSE),
                 startIntake(),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
                 setShooter(ScoringSubsystem.ShooterState.AUTOFORWARD),
                 waitMs(3000),
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(1500),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
-                waitMs(2000),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                waitMs(2500),
                 setGate(ScoringGate.ScoringGState.CLOSE),
                 follow(follower, path1()),
                 waitMs(1500),
@@ -84,21 +77,14 @@ public class Lillian extends LinearOpMode {
 
                 // Shoot the pieces collected on path 1 before approaching the flower.
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(GATE_OPEN_MS),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
-                waitMs(2000),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                waitMs(GATE_OPEN_MS + 1000),
                 setGate(ScoringGate.ScoringGState.CLOSE),
 
                 setGate(ScoringGate.ScoringGState.CLOSE),
                 startIntake(),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
                 follow(follower, path3()),
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(GATE_OPEN_MS),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
-                waitMs(5000),
-                setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
+                waitMs(GATE_OPEN_MS + 4000),
                 setGate(ScoringGate.ScoringGState.CLOSE),
                 setShooter(ScoringSubsystem.ShooterState.INIT),
 
@@ -122,16 +108,13 @@ public class Lillian extends LinearOpMode {
     }
 
     private Command setGate(ScoringGate.ScoringGState state) {
-        return instant(() -> ScoringGate.setState(state)).requiring(scoringGate);
+        return instant(() -> scoringGate.setState(state)).requiring(scoringGate);
     }
 
     private Command startIntake() {
         return instant(() -> intake.setState(Intake.IntakeState.FORWARD)).requiring(intake);
     }
 
-    private Command setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState state) {
-        return instant(() -> scoringIntake.setScoringIntakeState(state)).requiring(scoringIntake);
-    }
 
     private Command flowerInit() {
         return instant(() -> flower.setState(FlowerIntake.FlowerState.RETRACT))
@@ -150,7 +133,6 @@ public class Lillian extends LinearOpMode {
         follower.setPose(start);
         follower.update();
         intake = new Intake(hardwareMap);
-        scoringIntake = new ScoringIntakeSubsystem(hardwareMap);
         shooter = new ScoringSubsystem(hardwareMap);
         scoringGate = new ScoringGate(hardwareMap);
         flower = new FlowerIntake(hardwareMap);
@@ -198,8 +180,8 @@ public class Lillian extends LinearOpMode {
             telemetry.update();
         }
         turret.stop();
-        scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.INIT);
-        ScoringGate.setState(ScoringGate.ScoringGState.CLOSE);
+        intake.setState(Intake.IntakeState.INIT);
+        scoringGate.setState(ScoringGate.ScoringGState.CLOSE);
     }
 
     private ShotTargeting.Solution updateShot() {

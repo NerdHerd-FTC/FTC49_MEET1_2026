@@ -27,7 +27,7 @@ public enum Alliance {
     public Pose startPose() {
         double offset = ShootingConfig.teleOpWallOffsetIn;
         if (!Double.isFinite(offset) || offset <= 0 || offset >= 72) offset = 9;
-        return fromRed(new Pose(offset, 78, Math.PI));
+        return fromRed(new Pose(offset, 8.3461, ((3*Math.PI)/2)));
     }
 
 

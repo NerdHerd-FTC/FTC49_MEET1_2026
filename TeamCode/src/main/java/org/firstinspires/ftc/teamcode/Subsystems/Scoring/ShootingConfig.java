@@ -11,7 +11,7 @@ public final class ShootingConfig {
 
 
     // Distance from the inside wall to Pedro's robot reference point with the front bumper flush.
-    public static volatile double teleOpWallOffsetIn = 9;
+    public static volatile double teleOpWallOffsetIn = 58.75;
 
 
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.

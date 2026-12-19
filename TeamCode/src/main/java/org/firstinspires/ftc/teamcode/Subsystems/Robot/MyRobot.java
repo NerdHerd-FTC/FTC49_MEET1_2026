@@ -70,6 +70,7 @@ public class MyRobot extends Robot {
     private ShotTargeting.Solution shot;
     private String mode = "Manual drive";
     private final Alliance alliance;
+    private boolean startIntake = false;
 
 
     public MyRobot(LinearOpMode opMode, Alliance alliance, Pose startPose, boolean useSavedPose) {
@@ -192,9 +193,16 @@ public class MyRobot extends Robot {
                 );
 
         intakeBalls.whenPressed(
-                new ParallelCommandGroup(
-                        new ActuateIntakeCommand(intake, IntakeState.FORWARD),
-                        new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE)
+                new ConditionalCommand(
+                        new ParallelCommandGroup(
+                                new ActuateIntakeCommand(intake, IntakeState.FORWARD),
+                                new InstantCommand(()-> startIntake = false)
+                        ),
+                        new ParallelCommandGroup(
+                                new ActuateIntakeCommand(intake, IntakeState.INIT),
+                                new InstantCommand(() -> startIntake = true)
+                        ),
+                        ()-> {return (startIntake);}
                 )
         );
 
