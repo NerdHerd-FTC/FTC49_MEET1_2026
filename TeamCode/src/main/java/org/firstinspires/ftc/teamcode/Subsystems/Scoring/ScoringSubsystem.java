@@ -44,7 +44,7 @@ public class ScoringSubsystem extends SubsystemBase {
     public ScoringSubsystem (HardwareMap hardwareMap){
         this.ShooterLeft = hardwareMap.get(DcMotorEx.class, "ShooterMotor");
         this.ShooterLeft.setVelocityPIDFCoefficients(kp,ki,kd,kf);
-        this.ShooterLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        this.ShooterLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
 //        this.ShooterServo2 = hardwareMap.get(CRServo.class, "ShooterServo2");
 //        this.ShooterServo2.setDirection(CRServo.Direction.REVERSE);

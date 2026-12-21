@@ -10,7 +10,8 @@ import org.firstinspires.ftc.teamcode.pedro.PoseStorage;
 
 /**
  * Encoder motor turret with its own PID. Angles are robot-relative radians, CCW positive,
- * 0 = robot forward (plus shooterYawOffsetDeg). Angle = turretStartDeg + encoder ticks / ticksPerDeg,
+ * 0 = robot forward. Per-goal yaw correction is applied by ShotTargeting.
+ * Angle = turretStartDeg + encoder ticks / ticksPerDeg,
  * so the turret must sit at turretStartDeg whenever the encoder is zeroed.
  */
 public class TurretSubsystem extends SubsystemBase {

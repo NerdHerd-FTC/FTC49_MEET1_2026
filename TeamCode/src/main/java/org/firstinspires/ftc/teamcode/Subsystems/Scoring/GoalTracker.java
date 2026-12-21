@@ -15,7 +15,9 @@ public final class GoalTracker {
         left = ShotTargeting.pickLeft(pose, leftGoal, rightGoal, left,
                 picked ? ShootingConfig.goalSwitchMarginIn : 0);
         picked = true;
-        return ShotTargeting.calculate(pose, left ? leftGoal : rightGoal);
+        double yawOffsetDeg = left ? ShootingConfig.shooterYawOffsetLeftDeg
+                : ShootingConfig.shooterYawOffsetDeg;
+        return ShotTargeting.calculate(pose, left ? leftGoal : rightGoal, yawOffsetDeg);
     }
 
 

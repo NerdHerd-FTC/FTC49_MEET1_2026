@@ -70,6 +70,7 @@ public class MyRobot extends Robot {
     private ShotTargeting.Solution shot;
     private String mode = "Manual drive";
     private final Alliance alliance;
+    private boolean intakeEnabled = true;
 
 
     public MyRobot(LinearOpMode opMode, Alliance alliance, Pose startPose, boolean useSavedPose) {
@@ -116,7 +117,8 @@ public class MyRobot extends Robot {
         scoringGate.setState(ScoringGate.ScoringGState.CLOSE);
         intake.setState(IntakeState.FORWARD);
         scoringIntake.setScoringIntakeState(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE);
-        aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX);
+        aimTurretCommand = new AimTurretCommand(turretSubsystem, () -> shot, operator::getRightX,
+                goals::isLeft);
         turretSubsystem.setDefaultCommand(aimTurretCommand);
 
         Button driverSlowMode = new GamepadButton(driver, GamepadKeys.Button.RIGHT_BUMPER);
@@ -193,8 +195,9 @@ public class MyRobot extends Robot {
 
         intakeBalls.whenPressed(
                 new ParallelCommandGroup(
-                        new ActuateIntakeCommand(intake, IntakeState.FORWARD),
-                        new SpinScoringIntakeCommand(scoringIntake, ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE)
+                        new InstantCommand(() -> intakeEnabled = !intakeEnabled),
+                        new SpinScoringIntakeCommand(scoringIntake,
+                                ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE)
                 )
         );
 
@@ -285,6 +288,15 @@ public class MyRobot extends Robot {
         }
         opMode.telemetry.update();
         run();
+        intake.setState(requestedIntakeState());
+    }
+
+    private IntakeState requestedIntakeState() {
+        if (operator.getButton(GamepadKeys.Button.RIGHT_BUMPER)) return IntakeState.FORWARD;
+        if (!intakeEnabled) return IntakeState.INIT;
+        if (driver.getButton(GamepadKeys.Button.X)) return IntakeState.BACKWARD;
+        if (operator.getButton(GamepadKeys.Button.A)) return IntakeState.POLLEN;
+        return IntakeState.FORWARD;
     }
 
     private static String fmt(Pose pose) {

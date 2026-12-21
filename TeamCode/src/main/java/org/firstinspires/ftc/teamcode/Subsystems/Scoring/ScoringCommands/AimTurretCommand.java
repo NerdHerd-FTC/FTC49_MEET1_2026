@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystems.Scoring.ScoringCommands;
 
 import com.arcrobotics.ftclib.command.CommandBase;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import org.firstinspires.ftc.teamcode.Subsystems.Scoring.ShotTargeting;
@@ -14,14 +15,18 @@ public class AimTurretCommand extends CommandBase {
     private final TurretSubsystem turret;
     private final Supplier<ShotTargeting.Solution> solution;
     private final DoubleSupplier turretSupplier;
-    private double trimRadians;
+    private final BooleanSupplier isLeftGoal;
+    private double leftTrimRadians;
+    private double rightTrimRadians;
     private boolean wasManual;
 
 
-    public AimTurretCommand(TurretSubsystem turret, Supplier<ShotTargeting.Solution> solution, DoubleSupplier turretSupplier) {
+    public AimTurretCommand(TurretSubsystem turret, Supplier<ShotTargeting.Solution> solution,
+                            DoubleSupplier turretSupplier, BooleanSupplier isLeftGoal) {
         this.turret = turret;
         this.solution = solution;
         this.turretSupplier = turretSupplier;
+        this.isLeftGoal = isLeftGoal;
         addRequirements(turret);
     }
 
@@ -41,11 +46,14 @@ public class AimTurretCommand extends CommandBase {
             return;
         }
         if (wasManual) {
-            trimRadians = ShotTargeting.wrap(measuredAngle - shot.turretRadians);
+            double trim = ShotTargeting.wrap(measuredAngle - shot.turretRadians);
+            if (isLeftGoal.getAsBoolean()) leftTrimRadians = trim;
+            else rightTrimRadians = trim;
             wasManual = false;
             turret.stop();
         }
-        turret.setAngle(shot.turretRadians + trimRadians);
+        double trim = isLeftGoal.getAsBoolean() ? leftTrimRadians : rightTrimRadians;
+        turret.setAngle(shot.turretRadians + trim);
     }
 
     @Override public void end(boolean interrupted) {
@@ -53,5 +61,7 @@ public class AimTurretCommand extends CommandBase {
         wasManual = false;
     }
 
-    public double getTrimRadians() { return trimRadians; }
+    public double getTrimRadians() {
+        return isLeftGoal.getAsBoolean() ? leftTrimRadians : rightTrimRadians;
+    }
 }

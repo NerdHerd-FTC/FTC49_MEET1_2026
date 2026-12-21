@@ -49,10 +49,10 @@ public class Lillian extends LinearOpMode {
     private final Pose point2Start = poseFactory.of(10, 8, 180);
     private final Pose point2 = poseFactory.of(49.7388, 120.336, 90);
     private final Pose point2Control1 = poseFactory.of(36.2956, 133.0084, 0);
-    private final Pose point3 = poseFactory.of(47, 124, 90);
-    private final Pose point4 = poseFactory.of(16, 48, 180);
-    private final Pose point4Control1 = poseFactory.of(12.4352, 33.7549, 0);
-    private final Pose point5Start = poseFactory.of(16, 48, 180);
+    // Deployed intake reach is about 13.18 in from chassis center. Allow 5.24 in clearance plus 0.25 in.
+    private final Pose point3 = poseFactory.of(47, 125.33, 90);
+    private final Pose point4 = poseFactory.of(18.67, 48, 180);
+    private final Pose point4Control1 = poseFactory.of(18.67, 33.7549, 0);
     private final Pose point5 = poseFactory.of(7.9981, 102, 0);
     private final Pose point5Control1 = poseFactory.of(34, 102, 0);
 
@@ -64,9 +64,8 @@ public class Lillian extends LinearOpMode {
                 startIntake(),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
                 setShooter(ScoringSubsystem.ShooterState.AUTOFORWARD),
-                waitMs(3000),
+                waitMs(4000),
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(1500),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(2000),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
@@ -78,13 +77,12 @@ public class Lillian extends LinearOpMode {
                                 waitUntil(() -> !follower.isBusy() || follower.completion() >= 0.5),
                                 flowerStart()
                         ),
-                        waitMs(2000),
+                        waitMs(1000),
                         follow(follower, path2())
                 ),
 
                 // Shoot the pieces collected on path 1 before approaching the flower.
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(GATE_OPEN_MS),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(2000),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
@@ -95,7 +93,6 @@ public class Lillian extends LinearOpMode {
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
                 follow(follower, path3()),
                 setGate(ScoringGate.ScoringGState.OPEN),
-                waitMs(GATE_OPEN_MS),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO),
                 waitMs(5000),
                 setScoringIntake(ScoringIntakeSubsystem.ScoringIntakeState.AUTO_INTAKE),
@@ -112,7 +109,7 @@ public class Lillian extends LinearOpMode {
                         ),
                         follow(follower, path4())
                 ),
-                waitMs(2000),
+                waitMs(500),
                 parallel(follow(follower, path5()), flowerInit())
         );
     }
@@ -223,6 +220,6 @@ public class Lillian extends LinearOpMode {
     }
 
     public Path path5() {
-        return Paths.curve(point5Start, point5Control1, point5).linear(point5Start, point5);
+        return Paths.curve(point4, point5Control1, point5).linear(point4, point5);
     }
 }

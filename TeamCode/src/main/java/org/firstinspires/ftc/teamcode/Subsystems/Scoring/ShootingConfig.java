@@ -17,8 +17,10 @@ public final class ShootingConfig {
     // Turret pivot relative to Pedro's robot reference point. Zero offsets are placeholders.
     public static volatile double shooterForwardIn = 0.987;
     public static volatile double shooterLeftIn = 0;
-    // Shooter direction at turret angle 0 relative to robot forward; CCW positive.
-    public static volatile double shooterYawOffsetDeg = 0;
+    // Aim corrections in degrees, subtracted from the robot-relative bearing.
+    // Set independently for the driver's right and left goals.
+    public static volatile double shooterYawOffsetDeg = -13;
+    public static volatile double shooterYawOffsetLeftDeg = 17;
 
 
     // Turret motor ("TurretMotor"). PLACEHOLDERS: measure on the robot.

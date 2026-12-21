@@ -11,12 +11,12 @@ public final class ShotTargeting {
     private double[] velocities = new double[0];
 
 
-    public static Solution calculate(Pose pose, Goal goal) {
+    public static Solution calculate(Pose pose, Goal goal, double yawOffsetDeg) {
         double dx = goal.x - pivotX(pose);
         double dy = goal.y - pivotY(pose);
         // Robot-relative turret angle; the drivetrain is never turned to aim.
         double turret = wrap(Math.atan2(dy, dx) - pose.heading()
-                - Math.toRadians(ShootingConfig.shooterYawOffsetDeg));
+                - Math.toRadians(yawOffsetDeg));
         return new Solution(Math.hypot(dx, dy), turret);
     }
 
